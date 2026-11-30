@@ -15,7 +15,6 @@ struct PanelView: View {
             readings
             choices
             lastingLine
-            mySpeed
             follow
             graph
         }
@@ -143,7 +142,7 @@ struct PanelView: View {
             }
             .foregroundStyle(on ? Color.white : colours.words)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .padding(.vertical, choice == .follow ? 5 : 2)
             .background(on ? colours.fill : Palette.pale(colours.words, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .contentShape(Rectangle())
         }
@@ -195,19 +194,44 @@ struct PanelView: View {
         .accessibilityIdentifier("graphButton")
     }
 
+    /// The four quick choices, and right under them the slim My speed panel (0.7.4): five ways to set a speed
+    /// together, then the "For" line that goes for all of them.
     private var choices: some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) { choiceButton(.automatic); choiceButton(.quiet) }
             HStack(spacing: 6) { choiceButton(.cool); choiceButton(.full) }
+            mySpeed
         }
     }
 
+    /// My speed: one slim panel, the words on the left and the slider inside it. Full blue with a white slider
+    /// while it is on, pale blue with a blue slider while it is not.
     private var mySpeed: some View {
-        VStack(spacing: 5) {
-            choiceButton(.mySpeed, title: "My speed \(Int(model.myPercent)) %")
-            DragSlider(value: model.myPercent, range: 0...100, step: 1, tint: Palette.fanFill(scheme), id: "mySpeedSlider",
-                       label: "My speed in per cent") { model.setMyPercent($0) }
+        let on = model.choice == .mySpeed
+        let blue = Palette.fan(scheme)
+        return HStack(spacing: 8) {
+            Button { model.choose(.mySpeed) } label: {
+                // The widest figure keeps the room, so the slider does not move while the figure changes.
+                ZStack(alignment: .leading) {
+                    Text("My speed 100 %").hidden()
+                    Text("My speed \(Int(model.myPercent)) %")
+                }
+                .font(.callout.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                .foregroundStyle(on ? Color.white : blue)
+                .padding(.leading, 10)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel("My speed \(Int(model.myPercent)) %, \(hint(.mySpeed))")
+            .accessibilityAddTraits(on ? .isSelected : [])
+            .accessibilityIdentifier("choice-\(FanChoice.mySpeed.rawValue)")
+            DragSlider(value: model.myPercent, range: 0...100, step: 1, tint: on ? Color.white : Palette.fanFill(scheme),
+                       id: "mySpeedSlider", label: "My speed in per cent", onFill: on) { model.setMyPercent($0) }
+                .padding(.trailing, 8)
         }
+        .frame(height: 28)
+        .background(on ? Palette.fanFill(scheme) : Palette.pale(blue, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
     private var follow: some View {
@@ -239,6 +263,8 @@ struct DragSlider: View {
     let tint: Color
     let id: String
     let label: String
+    /// True while the slider lies on a full-colour panel: its empty part is then a little stronger, to stay seen.
+    var onFill = false
     let set: (Double) -> Void
     @Environment(\.colorScheme) private var scheme
 
@@ -249,7 +275,7 @@ struct DragSlider: View {
             let run = max(geometry.size.width - knob, 1)
             let share = (min(max(value, range.lowerBound), range.upperBound) - range.lowerBound) / (range.upperBound - range.lowerBound)
             ZStack(alignment: .leading) {
-                Capsule().fill(tint.opacity(scheme == .dark ? 0.32 : 0.22)).frame(height: 4).padding(.horizontal, knob / 2)
+                Capsule().fill(tint.opacity(onFill ? 0.4 : scheme == .dark ? 0.32 : 0.22)).frame(height: 4).padding(.horizontal, knob / 2)
                 Capsule().fill(tint).frame(width: run * share + knob / 2, height: 4).padding(.leading, knob / 2 - 2)
                 Circle().fill(tint).frame(width: knob, height: knob)
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5))

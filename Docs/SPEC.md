@@ -1,4 +1,4 @@
-# AMS Fan Menu 0.7 (build 10, 25 Nov 2026) - Specification
+# AMS Fan Menu 0.7.4 (build 14, 30 Nov 2026) - Specification
 
 ## Purpose
 
@@ -35,8 +35,8 @@ From top to bottom:
    - From 0.5 a block "Power" (teal) with the line "Whole Mac 42 W": the sensor PSTR, what the whole Mac uses now, in watts. Measured 25 Nov 2026 at light work: about 42 W.
    - Good to know: Apple documents none of these sensors (storage, case, power). The names are the ones fan tools commonly use, so the figures are the Mac's own but their meaning is by common use.
 4. Status line: "The Mac decides" or "You decide: Cool" (with the choice in use).
-5. The six choices.
-6. The line "For" (0.2): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change.
+5. The six choices. From 0.7.4 the order is: the four buttons (Automatic, Quiet, Cool, Full), then the My speed panel, then the "For" line, then Follow temperature (see "The My speed panel (0.7.4)"). Before 0.7.4 the "For" line stood directly under the four buttons, My speed and its slider came after it, then Follow temperature.
+6. The line "For" (0.2; from 0.7.4 under the My speed panel, above Follow temperature): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change.
 7. When needed, an amber note (helper approval, too hot, after wake, helper update).
 8. At the bottom, the small graph of the last 15 minutes (0.2). From 0.6 a caption under it names the temperature it shows: "Chip, last 15 minutes · tap for the large graph" (before 0.6: "Last 15 minutes · tap for the large graph"); with the setting `smallGraph` on battery or case the first word is "Battery" or "Case".
 
@@ -50,7 +50,7 @@ The choice in use is shown in full colour with white words. The others are pale.
 | Quiet | blue | Lowest speed by default; from 0.2 the owner's own Quiet percentage (0 % to 40 %, default 0 % = lowest speed). From 0.3, while the chip is cool, the fans may rest (see below); the Quiet speed is held again as soon as the Mac runs them faster. |
 | Cool | blue | Half speed by default (50 % of the way from lowest to top); from 0.2 the owner's own Cool percentage (30 % to 90 %, default 50 %). |
 | Full | blue | Top speed. |
-| My speed N % | blue | A slider. 0 % is lowest, 100 % is top. Both fans together, each on its own range. Dragging the slider switches to My speed. |
+| My speed N % | blue | A slim panel with a slider inside (0.7.4; before: a tall button and a slider on a line of its own). 0 % is lowest, 100 % is top. Both fans together, each on its own range. Dragging the slider switches to My speed, and so does a tap on the words. |
 | Follow temperature | coral | The speed follows the chip temperature, with two sliders (below). |
 
 Follow temperature in detail:
@@ -81,7 +81,7 @@ Before 0.3 Quiet always held both fans at the Quiet speed (at least the lowest r
 
 ## A choice for a limited time (0.2)
 
-- The line "For" under the buttons: 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change. It applies to every choice except Automatic. The pick in use is drawn in full colour.
+- The line "For" under the My speed panel (0.7.4; before, under the four buttons): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change. It applies to every choice except Automatic. The pick in use is drawn in full colour.
 - When the time is up the app gives the fans back, switches to Automatic and notes it in What happened ("The time was up: the Mac has the fans again"). The status line counts down, for example "You decide: Cool · 8 min left".
 - Tapping a choice, or a time, starts the time afresh.
 - The pick is remembered (default Until I change).
@@ -324,6 +324,15 @@ The notification `com.schabbauer.AMSFanMenu.openGraph` opens the large graph win
 - Before (0.7.1/0.7.2): 5 entries (Automatic, Cool for 10 min, Graphs…, Settings…, Quit AMS Fan Menu, lines not counted). Now 6: Automatic, Cool for 1 min, Cool for 10 min, line, Graphs…, Settings…, line, Quit AMS Fan Menu (`StatusItemController.rightMenuTitles`).
 - A 1 min choice is under 120 s (rule `Worth`), so no "worth it" line.
 
+### The My speed panel (0.7.4)
+- Before (0.7.3): order in the panel = four buttons (Automatic, Quiet, Cool, Full, two by two), the "For" line, a tall "My speed N %" button with a second line "the speed you set", the My speed slider on a line of its own under that button, Follow temperature with its two sliders, the small graph. The button and the slider took 63 points of height together.
+- Now: order = four buttons, the My speed panel, the "For" line, Follow temperature with its two sliders, the small graph.
+- The My speed panel is one slim panel, 28 points tall (before: 63 points for button and slider). On one line: the words "My speed 86 %" on the left, the slider to the right of them, inside the same panel. The words "the speed you set" no longer show.
+- While My speed is on, the panel is full blue with white words and a white slider. While it is not on, it is pale blue with blue words and a blue slider (the same full/pale rule as the choice buttons; blue still means a speed the owner set).
+- A tap on the words switches to My speed. Dragging the slider switches to My speed too (as before). Slider range, steps and the rule (0 % lowest, 100 % top, both fans together, each on its own range) are unchanged.
+- The four buttons Automatic, Quiet, Cool and Full are less tall: the room above and below their words went from 5 to 2 points, so each button is about 32 points tall (before about 38).
+- Follow temperature, its two sliders, the "For" line itself, every rule, every setting and the helper are unchanged. No password is needed for the update (the helper did not change). The change is in `App/Sources/PanelView.swift` only; words in `Guide.swift`, this file and the tour.
+
 ### For other apps (0.7)
 - AMS Deck Mate 0.22 has a second live key, "Fans 1,650" ("Fans off" when the fans are stopped), read from the `fans` figures of `now.json`; a press opens the graphs (`openGraph`). Fan Menu did not change for this: `now.json` is unchanged.
 
@@ -385,6 +394,8 @@ Not proven yet:
 
 - 0.7.3 (30 Nov 2026): the right-click menu gets "Cool for 1 min" (`rightCoolMinute`, `fanMenuRightCoolMinute`, 60 s, asked as from outside); 6 entries instead of 5.
 
+
+- 0.7.4 (build 14, 30 Nov 2026): the panel is re-ordered and tighter: the four buttons, the My speed panel (one slim panel, 28 points tall, with "My speed N %" and its slider on one line; full blue with white words while on, pale blue with blue words while off; a tap on the words or a drag of the slider switches to it; "the speed you set" gone; before 63 points for a tall button plus a slider line), the "For" line, Follow temperature, the small graph. The four buttons lose room above and below their words, 5 to 2 points (about 38 to 32 points tall). No rule, setting or helper change.
 
 ## Icon files
 
