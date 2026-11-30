@@ -36,7 +36,7 @@ From top to bottom:
    - Good to know: Apple documents none of these sensors (storage, case, power). The names are the ones fan tools commonly use, so the figures are the Mac's own but their meaning is by common use.
 4. Status line: "The Mac decides" or "You decide: Cool" (with the choice in use).
 5. The six choices.
-6. The line "For" (0.2): 10 min, 30 min, 1 hour, Until I change.
+6. The line "For" (0.2): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change.
 7. When needed, an amber note (helper approval, too hot, after wake, helper update).
 8. At the bottom, the small graph of the last 15 minutes (0.2). From 0.6 a caption under it names the temperature it shows: "Chip, last 15 minutes · tap for the large graph" (before 0.6: "Last 15 minutes · tap for the large graph"); with the setting `smallGraph` on battery or case the first word is "Battery" or "Case".
 
@@ -81,7 +81,7 @@ Before 0.3 Quiet always held both fans at the Quiet speed (at least the lowest r
 
 ## A choice for a limited time (0.2)
 
-- The line "For" under the buttons: 10 min, 30 min, 1 hour, Until I change. It applies to every choice except Automatic. The pick in use is drawn in full colour.
+- The line "For" under the buttons: 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change. It applies to every choice except Automatic. The pick in use is drawn in full colour.
 - When the time is up the app gives the fans back, switches to Automatic and notes it in What happened ("The time was up: the Mac has the fans again"). The status line counts down, for example "You decide: Cool · 8 min left".
 - Tapping a choice, or a time, starts the time afresh.
 - The pick is remembered (default Until I change).
@@ -315,6 +315,10 @@ The notification `com.schabbauer.AMSFanMenu.openGraph` opens the large graph win
 - A right click or control-click on the fan mark shows: "Automatic", "Cool for 10 min", a line, "Graphs…", "Settings…", and from 0.7.1 a line and "Quit AMS Fan Menu" (`StatusItemController.rightMenuTitles`; ids `fanMenuRightAutomatic`, `fanMenuRightCool`, `fanMenuRightGraphs`, `fanMenuRightSettings`, `fanMenuRightQuit`). Quit calls `NSApp.terminate`, the same path as Settings' Quit button (fans handed back, clean exit, the keeper does not reopen it). A tick stands beside Automatic while the Mac decides. An open panel is closed first. A left click opens the panel as before.
 - "Cool for 10 min" is Cool for 600 seconds, asked as from outside: the "For" pick stays as it was. "Automatic" is the same as the Automatic button.
 
+### A 1 min pick in the "For" line (0.7.2)
+- The line "For" has a new first pick "1 min" (`Lasting.oneMinute`, 60 s). Before: four picks (10 min, 30 min, 1 hour, Until I change); now five. In sentences it reads "1 minute" (for example "Cool for 1 minute"); the countdown follows the existing rule ("1 min left", then "under a minute left"). Useful to hear or test a choice quickly.
+- A 1 min choice is shorter than 2 minutes (rule `Worth`, at least 120 s), so "Was the choice worth it" adds no line, and "A word when a timed choice ends" says only "Cool is over. The Mac has the fans again."
+
 ### For other apps (0.7)
 - AMS Deck Mate 0.22 has a second live key, "Fans 1,650" ("Fans off" when the fans are stopped), read from the `fans` figures of `now.json`; a press opens the graphs (`openGraph`). Fan Menu did not change for this: `now.json` is unchanged.
 
@@ -371,6 +375,8 @@ Not proven yet:
 - 0.6 (build 9, 25 Nov 2026): five things from the owner's second list. Charging shown in the Battery graph (`Sample.charging`, `History.chargingStretches`, pale teal stretch and the words "charging" / "charging now", sign `paleTealStretch`). A gap says why (`History.pauses`, `Pause`, `pauseList`; "asleep" / "not running"; pointing into a gap says "asleep at 14:20"). The small graph may show Chip, Battery or Case (setting `smallGraph`, section "Small graph", caption names it). A word when a timed choice ends (setting `timedWord`, off at first; `Worth.change`, `Worth.overWords`). The file `now.json` with the newest figures every 5 seconds for AMS Deck Mate 0.21 (key "Chip 56°"; a press opens the large graphs through `openGraph`). The helper did not change (version 2), so no password is needed.
 
 - 0.7 (build 10, 25 Nov 2026): the heat notice and the "Too hot" notice name the app working hardest (`BusiestApp`); a fan check-up in Settings (`FanCheck`, "Check the fans", 10 seconds, 90 %); a fan falling short brings a notice, a What happened line and a dot (`FanShort`, 80 %, 30 seconds, once in 6 hours); amber dots in the large graphs where a notice was sent (`NoticeMark`, `History.notice`, kept 6 hours, words on pointing); a right-click menu on the fan mark; check hooks `--busiest`, `--right-menu-items`, `checkFans`. AMS Deck Mate 0.22 shows "Fans 1,650" from the unchanged `now.json`. The helper did not change (version 2), so no password is needed. 59 rule tests.
+
+- 0.7.2 (30 Nov 2026): the "For" line gets a first pick "1 min" (`Lasting.oneMinute`, 60 s), five picks in all; no "worth it" line and only the short ending word for it (under 2 minutes).
 
 
 ## Icon files

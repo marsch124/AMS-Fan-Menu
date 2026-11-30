@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Layout: chapter rail on the left, coach + a pretend Mac on the right. Reusable tour engine: LESSONS + a small simulator.
-   Based on the AMS Mic Check tour engine. Written for AMS Fan Menu 0.7. Update this tour in the release that changes a taught screen.
+   Based on the AMS Mic Check tour engine. Written for AMS Fan Menu 0.7 (0.7.2: 1 min pick). Update this tour in the release that changes a taught screen.
    Every pretend-screen class starts with fm- so it can never clash with the engine's own classes. */
 :root {
   --bg: #F3F6FA; --panel: #FFFFFF; --fg: #17212B; --muted: #5F6C7A; --line: #DCE3EB;
@@ -266,7 +266,7 @@ const tile = size => `<span class="fm-tile" style="width:${size}px;height:${size
 const LOW = 1499, TOP = [5348, 5776];
 const N = v => Math.round(v).toLocaleString('en-US');
 const TITLE = { automatic: 'Automatic', quiet: 'Quiet', cool: 'Cool', full: 'Full', my: 'My speed', follow: 'Follow temperature' };
-const LASTMIN = { '10': 10, '30': 30, '60': 60, until: null };
+const LASTMIN = { '1': 1, '10': 10, '30': 30, '60': 60, until: null };
 const SW0 = { heat: true, battery: true, timed: false, calls: false, batt: true, sleep: false, hours: false };
 const START = () => ({
   panel: false, settings: false, spage: 'settings', graph: false, menu: false, deck: false,
@@ -324,7 +324,7 @@ function panelHTML() {
   const f = speeds(), on = c => S.choice === c;
   const ch = (c, k, title, wide) => `<button class="fm-ch ${on(c) ? 'on' : ''} ${wide ? 'wide' : ''}" style="--w:var(--c-${k});--f:var(--c-${k}f)" data-act="choose" data-id="${c}" data-t="ch-${c}" aria-pressed="${on(c)}"><b>${title || TITLE[c]}</b>${hintOf(c) ? `<small>${hintOf(c)}</small>` : ''}</button>`;
   const note = S.note ? `<div class="fm-note" data-t="note"><span>${esc(S.note.text)}</span><span class="fm-row"><button class="fm-wb full" data-act="none">Allow fan control…</button><button class="fm-wb" data-act="none">Not now</button></span></div>` : '';
-  const lasting = [['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['until', 'Until I change']];
+  const lasting = [['1', '1 min'], ['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['until', 'Until I change']];
   return (`<div class="fm-panel" data-t="panel">
     <div class="fm-ph">${tile(22)}<b>AMS Fan Menu</b><span>0.7</span><span class="fm-sp"></span><button class="fm-gear" data-act="gear" data-t="gear" aria-label="Settings">${glyph(19, 1.9, GEAR)}</button></div>
     ${note}

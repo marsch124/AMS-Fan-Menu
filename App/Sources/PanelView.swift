@@ -158,18 +158,18 @@ struct PanelView: View {
         Presets.hint(choice, quiet: model.quietPercent, cool: model.coolPercent)
     }
 
-    /// "For 10 min · 30 min · 1 hour · Until I change": how long a choice stays on before the Mac gets the
+    /// "For 1 min · 10 min · 30 min · 1 hour · Until I change": how long a choice stays on before the Mac gets the
     /// fans back. The time in use is full colour.
     private var lastingLine: some View {
         HStack(spacing: 5) {
-            Text("For").font(.caption).foregroundStyle(.secondary)
+            Text("For").font(.caption).foregroundStyle(.secondary).fixedSize()
             ForEach(Lasting.allCases, id: \.self) { one in
                 // A time another app asked for shows here while it runs (0.3.1); then his own pick again.
                 let on = OutsideAsk.shown(pick: model.lasting, ownSeconds: model.ownSeconds) == one
                 Button { model.setLasting(one) } label: {
                     Text(one.title).font(.caption.weight(.medium)).lineLimit(1).fixedSize()
                         .foregroundStyle(on ? Color.white : Palette.fan(scheme))
-                        .padding(.horizontal, 7)
+                        .padding(.horizontal, 5)
                         .frame(height: 20)
                         .background(on ? Palette.fanFill(scheme) : Palette.pale(Palette.fan(scheme), scheme),
                                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
