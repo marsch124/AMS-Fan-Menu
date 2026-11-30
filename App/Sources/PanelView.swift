@@ -1,7 +1,7 @@
 import FanMenuCore
 import SwiftUI
 
-/// The panel under the menu bar mark: the readings, then the six choices.
+/// The panel under the menu bar mark: the readings, then the six choices (four buttons and two slim panels).
 struct PanelView: View {
     @ObservedObject var model: AppModel
     var openSettings: () -> Void = {}
@@ -132,22 +132,22 @@ struct PanelView: View {
     }
 
     /// The choice in use is full colour with white words; the others are pale.
-    private func choiceButton(_ choice: FanChoice, title: String? = nil) -> some View {
+    private func choiceButton(_ choice: FanChoice) -> some View {
         let on = model.choice == choice
         let colours = tint(choice)
         return Button { model.choose(choice) } label: {
             VStack(spacing: 0) {
-                Text(title ?? choice.title).font(.callout.weight(.semibold)).monospacedDigit()
+                Text(choice.title).font(.callout.weight(.semibold)).monospacedDigit()
                 Text(hint(choice)).font(.caption2).opacity(on ? 0.92 : 0.85)
             }
             .foregroundStyle(on ? Color.white : colours.words)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, choice == .follow ? 5 : 2)
+            .padding(.vertical, 2)
             .background(on ? colours.fill : Palette.pale(colours.words, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .accessibilityLabel("\(title ?? choice.title), \(hint(choice))")
+        .accessibilityLabel("\(choice.title), \(hint(choice))")
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("choice-\(choice.rawValue)")
     }
@@ -234,23 +234,87 @@ struct PanelView: View {
         .background(on ? Palette.fanFill(scheme) : Palette.pale(blue, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
+    /// Follow temperature (0.7.5): one slim panel like My speed. The words on the left with both figures, and inside
+    /// it one line with two knobs: the left knob is Start, the right knob is Full.
     private var follow: some View {
-        VStack(spacing: 5) {
-            choiceButton(.follow)
-            followRow("Start", value: model.followStart, range: Follow.startRange, id: "followStartSlider") { model.setFollow(start: $0) }
-            followRow("Full", value: model.followFull, range: Follow.fullRange, id: "followFullSlider") { model.setFollow(full: $0) }
+        let on = model.choice == .follow
+        let heat = Palette.heat(scheme)
+        return HStack(spacing: 8) {
+            Button { model.choose(.follow) } label: {
+                // The widest figures keep the room, so the line does not move while a figure changes.
+                ZStack(alignment: .leading) {
+                    Text("Follow 85\u{00B0} to 100\u{00B0}").hidden()
+                    Text("Follow \(Words.degrees(model.followStart)) to \(Words.degrees(model.followFull))")
+                }
+                .font(.callout.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                .foregroundStyle(on ? Color.white : heat)
+                .padding(.leading, 10)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .help("Follow temperature: \(hint(.follow))")
+            .accessibilityLabel("Follow temperature, \(hint(.follow)), from \(Int(model.followStart)) to \(Int(model.followFull)) degrees")
+            .accessibilityAddTraits(on ? .isSelected : [])
+            .accessibilityIdentifier("choice-\(FanChoice.follow.rawValue)")
+            RangeSlider(low: model.followStart, high: model.followFull,
+                        range: Follow.startRange.lowerBound...Follow.fullRange.upperBound, step: Follow.step,
+                        tint: on ? Color.white : Palette.heatFill(scheme), onFill: on,
+                        setLow: { model.setFollow(start: $0) }, setHigh: { model.setFollow(full: $0) })
+                .help("Left knob: Start, the fans speed up from here. Right knob: Full, the fans are at their top from here.")
+                .padding(.trailing, 8)
         }
+        .frame(height: 28)
+        .background(on ? Palette.heatFill(scheme) : Palette.pale(heat, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
+}
 
-    private func followRow(_ name: String, value: Double, range: ClosedRange<Double>, id: String,
-                           set: @escaping (Double) -> Void) -> some View {
-        HStack(spacing: 8) {
-            (Text(name + " ").foregroundColor(.secondary) + Text(Words.degrees(value)).fontWeight(.semibold))
-                .font(.callout).monospacedDigit()
-                .frame(width: 70, alignment: .leading)
-            DragSlider(value: value, range: range, step: Follow.step, tint: Palette.heatFill(scheme), id: id,
-                       label: "\(name) temperature", set: set)
+/// One line with two knobs: the left one is Start, the right one Full. The knob nearer to the pointer moves.
+struct RangeSlider: View {
+    let low: Double
+    let high: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let tint: Color
+    var onFill = false
+    let setLow: (Double) -> Void
+    let setHigh: (Double) -> Void
+    @Environment(\.colorScheme) private var scheme
+    @State private var moving: Int?
+
+    private let knob: CGFloat = 16
+
+    var body: some View {
+        GeometryReader { geometry in
+            let run = max(geometry.size.width - knob, 1)
+            let span = range.upperBound - range.lowerBound
+            let a = (min(max(low, range.lowerBound), range.upperBound) - range.lowerBound) / span
+            let b = (min(max(high, range.lowerBound), range.upperBound) - range.lowerBound) / span
+            ZStack(alignment: .leading) {
+                Capsule().fill(tint.opacity(onFill ? 0.4 : scheme == .dark ? 0.32 : 0.22)).frame(height: 4).padding(.horizontal, knob / 2)
+                Capsule().fill(tint).frame(width: max(run * (b - a), 0), height: 4).offset(x: run * a + knob / 2)
+                Circle().fill(tint).frame(width: knob, height: knob)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5))
+                    .offset(x: run * a).accessibilityIdentifier("followStartSlider")
+                Circle().fill(tint).frame(width: knob, height: knob)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5))
+                    .offset(x: run * b).accessibilityIdentifier("followFullSlider")
+            }
+            .frame(height: geometry.size.height)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                let part = min(max((drag.location.x - knob / 2) / run, 0), 1)
+                let raw = range.lowerBound + part * span
+                let which = moving ?? (abs(raw - low) <= abs(raw - high) ? 0 : 1)
+                moving = which
+                let value = (raw / step).rounded() * step
+                if which == 0 { setLow(value) } else { setHigh(value) }
+            }.onEnded { _ in moving = nil })
         }
+        .frame(height: 20)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Start and Full temperature")
+        .accessibilityValue("\(Int(low)) to \(Int(high))")
     }
 }
 

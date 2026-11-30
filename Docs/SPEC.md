@@ -1,4 +1,4 @@
-# AMS Fan Menu 0.7.4 (build 14, 30 Nov 2026) - Specification
+# AMS Fan Menu 0.7.5 (build 15, 30 Nov 2026) - Specification
 
 ## Purpose
 
@@ -35,7 +35,7 @@ From top to bottom:
    - From 0.5 a block "Power" (teal) with the line "Whole Mac 42 W": the sensor PSTR, what the whole Mac uses now, in watts. Measured 25 Nov 2026 at light work: about 42 W.
    - Good to know: Apple documents none of these sensors (storage, case, power). The names are the ones fan tools commonly use, so the figures are the Mac's own but their meaning is by common use.
 4. Status line: "The Mac decides" or "You decide: Cool" (with the choice in use).
-5. The six choices. From 0.7.4 the order is: the four buttons (Automatic, Quiet, Cool, Full), then the My speed panel, then the "For" line, then Follow temperature (see "The My speed panel (0.7.4)"). Before 0.7.4 the "For" line stood directly under the four buttons, My speed and its slider came after it, then Follow temperature.
+5. The six choices. From 0.7.4 the order is: the four buttons (Automatic, Quiet, Cool, Full), then the My speed panel, then the "For" line, then Follow temperature, a slim panel since 0.7.5 (see "The My speed panel (0.7.4)" and "The Follow temperature panel (0.7.5)"). Before 0.7.4 the "For" line stood directly under the four buttons, My speed and its slider came after it, then Follow temperature.
 6. The line "For" (0.2; from 0.7.4 under the My speed panel, above Follow temperature): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change.
 7. When needed, an amber note (helper approval, too hot, after wake, helper update).
 8. At the bottom, the small graph of the last 15 minutes (0.2). From 0.6 a caption under it names the temperature it shows: "Chip, last 15 minutes · tap for the large graph" (before 0.6: "Last 15 minutes · tap for the large graph"); with the setting `smallGraph` on battery or case the first word is "Battery" or "Case".
@@ -51,11 +51,11 @@ The choice in use is shown in full colour with white words. The others are pale.
 | Cool | blue | Half speed by default (50 % of the way from lowest to top); from 0.2 the owner's own Cool percentage (30 % to 90 %, default 50 %). |
 | Full | blue | Top speed. |
 | My speed N % | blue | A slim panel with a slider inside (0.7.4; before: a tall button and a slider on a line of its own). 0 % is lowest, 100 % is top. Both fans together, each on its own range. Dragging the slider switches to My speed, and so does a tap on the words. |
-| Follow temperature | coral | The speed follows the chip temperature, with two sliders (below). |
+| Follow temperature | coral | The speed follows the chip temperature. From 0.7.5 a slim panel, 28 points tall, "Follow 65° to 95°" with one line and two knobs, Start and Full (below, and "The Follow temperature panel (0.7.5)"). Before: a tall button and two slider lines. A tap on the words switches to it; dragging a knob does not. |
 
 Follow temperature in detail:
 
-- Sliders: Start (default 65, range 40 to 85) and Full (default 95, range 60 to 100). Steps of 5. They are always at least 10 apart; moving one pushes the other.
+- Knobs (0.7.5; before: two sliders): Start (default 65, range 40 to 85) and Full (default 95, range 60 to 100), on one line that covers 40 to 100. Steps of 5. They are always at least 10 apart; moving one pushes the other.
 - Share = (chip - Start) / (Full - Start), limited to 0 to 1. The speed runs from lowest to top by that share.
 - The chip temperature is smoothed over the last 3 readings.
 - A new speed is sent only if it differs from the last one by 100 turns or more.
@@ -333,6 +333,18 @@ The notification `com.schabbauer.AMSFanMenu.openGraph` opens the large graph win
 - The four buttons Automatic, Quiet, Cool and Full are less tall: the room above and below their words went from 5 to 2 points, so each button is about 32 points tall (before about 38).
 - Follow temperature, its two sliders, the "For" line itself, every rule, every setting and the helper are unchanged. No password is needed for the update (the helper did not change). The change is in `App/Sources/PanelView.swift` only; words in `Guide.swift`, this file and the tour.
 
+### The Follow temperature panel (0.7.5)
+- Before (0.7.4): Follow temperature was a tall coral button with two lines ("Follow temperature" and "faster as it gets warmer"), and under it two separate slider lines, "Start 65°" with its slider and "Full 95°" with its slider. Together 92 points tall.
+- Now: one slim coral panel, 28 points tall, in the same look as the My speed panel above it.
+- On the left it says "Follow 65° to 95°"; the two figures are the Start and Full temperatures. The words "faster as it gets warmer", "Start" and "Full" no longer show in the panel.
+- Inside the panel, to the right of the words, is ONE line with TWO knobs. The left knob is Start (at or below it the fans run at their lowest). The right knob is Full (at or above it the fans run at their top). The stretch between the knobs is drawn stronger: there the speed rises evenly.
+- A drag moves the knob nearer to the pointer. The one line covers 40° to 100°. Unchanged rules: Start 40° to 85°, Full 60° to 100°, steps of 5°, at least 10° apart, moving one pushes the other.
+- Resting the pointer on the line shows the help text: "Left knob: Start, the fans speed up from here. Right knob: Full, the fans are at their top from here."
+- While Follow temperature is on, the panel is full coral with white words and a white line and knobs. While it is not on, it is pale coral with coral words, line and knobs.
+- A tap on the words switches to Follow temperature. Dragging a knob does NOT switch (as before: the sliders only set the two temperatures).
+- The whole panel is 473 points tall; in 0.7.4 it was 533 (582 in 0.7.3).
+- Nothing else changed: no rule, no setting, no helper change. No password is needed for the update. The change is in `App/Sources/PanelView.swift`; words in `Guide.swift` and this file.
+
 ### For other apps (0.7)
 - AMS Deck Mate 0.22 has a second live key, "Fans 1,650" ("Fans off" when the fans are stopped), read from the `fans` figures of `now.json`; a press opens the graphs (`openGraph`). Fan Menu did not change for this: `now.json` is unchanged.
 
@@ -396,6 +408,7 @@ Not proven yet:
 
 
 - 0.7.4 (build 14, 30 Nov 2026): the panel is re-ordered and tighter: the four buttons, the My speed panel (one slim panel, 28 points tall, with "My speed N %" and its slider on one line; full blue with white words while on, pale blue with blue words while off; a tap on the words or a drag of the slider switches to it; "the speed you set" gone; before 63 points for a tall button plus a slider line), the "For" line, Follow temperature, the small graph. The four buttons lose room above and below their words, 5 to 2 points (about 38 to 32 points tall). No rule, setting or helper change.
+- 0.7.5 (build 15, 30 Nov 2026): Follow temperature becomes one slim panel, 28 points tall, in the My speed look: "Follow 65° to 95°" on the left, one line with two knobs (Start left, Full right, the stretch between drawn stronger) to the right; full coral with white words while on, pale coral with coral words while off; a tap on the words switches to it, a drag of a knob does not; help text on the line. Before: a tall button plus two slider lines, 92 points. Whole panel 473 points (0.7.4: 533; 0.7.3: 582). No rule, setting or helper change.
 
 ## Icon files
 

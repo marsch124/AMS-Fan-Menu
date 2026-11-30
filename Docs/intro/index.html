@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Layout: chapter rail on the left, coach + a pretend Mac on the right. Reusable tour engine: LESSONS + a small simulator.
-   Based on the AMS Mic Check tour engine. Written for AMS Fan Menu 0.7 (0.7.2: 1 min pick; 0.7.4: slim My speed panel under the four buttons). Update this tour in the release that changes a taught screen.
+   Based on the AMS Mic Check tour engine. Written for AMS Fan Menu 0.7 (0.7.2: 1 min pick; 0.7.4: slim My speed panel under the four buttons; 0.7.5: slim Follow panel, one line with two knobs). Update this tour in the release that changes a taught screen.
    Every pretend-screen class starts with fm- so it can never clash with the engine's own classes. */
 :root {
   --bg: #F3F6FA; --panel: #FFFFFF; --fg: #17212B; --muted: #5F6C7A; --line: #DCE3EB;
@@ -116,6 +116,10 @@ svg.g { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: rou
 .fm-chs .fm-ch { padding: 1px 4px }
 .fm-my { display: flex; align-items: center; gap: 8px; height: 28px; border-radius: 9px; padding-right: 8px; background: color-mix(in srgb, var(--c-fan) 13%, transparent); color: var(--c-fan) }
 .fm-my.on { background: var(--c-fanf); color: #fff }
+.fm-fo { background: color-mix(in srgb, var(--c-heat) 13%, transparent); color: var(--c-heat) }
+.fm-fo.on { background: var(--c-heatf) }
+.fm-fo .fm-sl { --c: var(--c-heatf) }
+.fm-fo button { min-width: 0 }
 .fm-my.on .fm-sl { --c: #fff }
 .fm-my button { border: 0; background: none; color: inherit; font: inherit; font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; padding: 0 0 0 10px; height: 100%; min-width: 108px; text-align: left; white-space: nowrap; cursor: pointer }
 .fm-for { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--win-muted) }
@@ -317,6 +321,8 @@ const SL = { my: { k: 'myPct', min: 0, max: 100, step: 1 }, start: { k: 'start',
   quiet: { k: 'quietPct', min: 0, max: 40, step: 5 }, cool: { k: 'coolPct', min: 30, max: 90, step: 5 } };
 const slider = (name, id) => { const c = SL[name], v = S[c.k], f = (v - c.min) / (c.max - c.min);
   return `<div class="fm-sl" data-sl="${name}" data-t="${id || 'sl-' + name}" role="slider" aria-label="${name}" aria-valuenow="${v}"><i style="width:calc((100% - 16px) * ${f} + 10px)"></i><b style="left:calc((100% - 16px) * ${f})"></b></div>`; };
+const slider2 = () => { const a = (S.start - 40) / 60, b = (S.full - 40) / 60;
+  return `<div class="fm-sl" data-sl="follow" data-t="sl-follow" role="group" aria-label="Start and Full" title="Left knob: Start, the fans speed up from here. Right knob: Full, the fans are at their top from here."><i style="left:calc((100% - 16px) * ${a} + 8px);width:calc((100% - 16px) * ${b - a})"></i><b style="left:calc((100% - 16px) * ${a})"></b><b style="left:calc((100% - 16px) * ${b})"></b></div>`; };
 const fig = (name, val) => `<div class="fm-fig"><span>${name}</span> <b>${val}</b></div>`;
 
 const BANNERS = {
@@ -331,7 +337,7 @@ function panelHTML() {
   const note = S.note ? `<div class="fm-note" data-t="note"><span>${esc(S.note.text)}</span><span class="fm-row"><button class="fm-wb full" data-act="none">Allow fan control…</button><button class="fm-wb" data-act="none">Not now</button></span></div>` : '';
   const lasting = [['1', '1 min'], ['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['until', 'Until I change']];
   return (`<div class="fm-panel" data-t="panel">
-    <div class="fm-ph">${tile(22)}<b>AMS Fan Menu</b><span>0.7.4</span><span class="fm-sp"></span><button class="fm-gear" data-act="gear" data-t="gear" aria-label="Settings">${glyph(19, 1.9, GEAR)}</button></div>
+    <div class="fm-ph">${tile(22)}<b>AMS Fan Menu</b><span>0.7.5</span><span class="fm-sp"></span><button class="fm-gear" data-act="gear" data-t="gear" aria-label="Settings">${glyph(19, 1.9, GEAR)}</button></div>
     ${note}
     <div class="fm-rd" data-t="readings">
       <div><div class="fm-cap" style="color:var(--c-fan)">Fans</div><div class="fm-fig"><span>Left</span> <b>${N(f[0])}</b> <span>·</span> <span>Right</span> <b>${N(f[1])}</b></div></div>
@@ -343,9 +349,7 @@ function panelHTML() {
     <div class="fm-chs">${ch('automatic', 'mac')}${ch('quiet', 'fan')}${ch('cool', 'fan')}${ch('full', 'fan')}</div>
     <div class="fm-my ${on('my') ? 'on' : ''}"><button data-act="choose" data-id="my" data-t="ch-my" aria-pressed="${on('my')}">My speed ${S.myPct} %</button>${slider('my')}</div>
     <div class="fm-for" data-t="for"><span>For</span>${lasting.map(([k, l]) => `<button class="fm-pill ${S.lasting === k ? 'on' : ''}" data-act="lasting" data-id="${k}" data-t="for-${k}">${l}</button>`).join('')}</div>
-    ${ch('follow', 'heat', '', true)}
-    <div class="fm-slr">${fig('Start', S.start + '°')}${slider('start')}</div>
-    <div class="fm-slr">${fig('Full', S.full + '°')}${slider('full')}</div>
+    <div class="fm-my fm-fo ${on('follow') ? 'on' : ''}"><button data-act="choose" data-id="follow" data-t="ch-follow" aria-pressed="${on('follow')}">Follow ${S.start}° to ${S.full}°</button>${slider2()}</div>
     <button class="fm-smg" data-act="graph-small" data-t="smallgraph" aria-label="Open the large graph"><svg viewBox="0 0 276 54" preserveAspectRatio="none"><path d="M0 40L40 38L80 34L120 26L160 22L200 24L240 18L276 16" fill="none" stroke="var(--c-heat)" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 50L110 50L112 30L276 30" fill="none" stroke="var(--c-fan)" stroke-width="1.6" stroke-linejoin="round"/><path d="M112 0V54" stroke="#888" stroke-dasharray="3 3"/></svg><small>Chip, last 15 minutes · tap for the large graph</small></button>
   </div>`);
 }
@@ -396,10 +400,10 @@ function settingsPage() {
 }
 function settingsHTML() {
   return `<div class="fm-win fm-set" data-t="settings"><div class="fm-tb"><span class="fm-dots"><i data-act="close-settings"></i><i></i><i></i></span><span class="fm-ttl">AMS Fan Menu</span></div>
-    <div class="fm-sh">${tile(26)}<b>AMS Fan Menu</b><span>0.7.4</span></div>
+    <div class="fm-sh">${tile(26)}<b>AMS Fan Menu</b><span>0.7.5</span></div>
     <div class="fm-tabs">${[['settings', 'Settings'], ['happened', 'What happened'], ['guide', 'How it works'], ['news', 'What’s new']].map(([k, l]) => `<button class="t-${k} ${S.spage === k ? 'on' : ''}" data-act="spage" data-p="${k}" data-t="page-${k}">${l}</button>`).join('')}</div>
     <div class="fm-pane">${settingsPage()}</div>
-    <div class="fm-sfoot">Version 0.7.4 (14)<span class="fm-sp"></span><button class="fm-mbtn" data-act="none">Quit AMS Fan Menu</button><button class="fm-mbtn prim" data-act="close-settings" data-t="done">Done</button></div></div>`;
+    <div class="fm-sfoot">Version 0.7.5 (15)<span class="fm-sp"></span><button class="fm-mbtn" data-act="none">Quit AMS Fan Menu</button><button class="fm-mbtn prim" data-act="close-settings" data-t="done">Done</button></div></div>`;
 }
 
 /* ---- The large graph: one hour, drawn from a small made-up history ---- */
@@ -484,11 +488,13 @@ function choose(c, how) { set({ choice: c, reason: '', left: c === 'automatic' ?
 function openMenu() { set({ panel: false, menu: !S.menu }); renderStage(); if (S.menu) emit('menu-open'); }
 
 const stage = document.getElementById('stage');
-let drag = null;
+let drag = null, knob2 = null;
 function slide(name, clientX) {
-  const c = SL[name], el = stage.querySelector(`[data-sl="${name}"]`); if (!el) return;
+  const el = stage.querySelector(`[data-sl="${name}"]`); if (!el) return;
+  let c = SL[name] || { min: 40, max: 100, step: 5 };
   const r = el.getBoundingClientRect(); if (!r.width || !el.offsetWidth) return; const k = r.width / el.offsetWidth, f = Math.min(1, Math.max(0, (clientX - r.left - 8 * k) / (r.width - 16 * k)));
   let v = Math.round((c.min + f * (c.max - c.min)) / c.step) * c.step; v = Math.min(c.max, Math.max(c.min, v));
+  if (name === 'follow') { if (!knob2) knob2 = Math.abs(v - S.start) <= Math.abs(v - S.full) ? 'start' : 'full'; name = knob2; c = SL[name]; v = Math.min(c.max, Math.max(c.min, v)); }
   S[c.k] = v;
   if (name === 'start' && S.full - S.start < 10) S.full = Math.min(100, S.start + 10), S.start = Math.min(S.start, S.full - 10);
   if (name === 'full' && S.full - S.start < 10) S.start = Math.max(40, S.full - 10), S.full = Math.max(S.full, S.start + 10);
@@ -497,7 +503,7 @@ function slide(name, clientX) {
 }
 stage.addEventListener('mousedown', ev => { const s = ev.target.closest('[data-sl]'); if (s) { drag = s.dataset.sl; slide(drag, ev.clientX); ev.preventDefault(); } });
 document.addEventListener('mousemove', ev => { if (drag) slide(drag, ev.clientX); });
-document.addEventListener('mouseup', () => { drag = null; });
+document.addEventListener('mouseup', () => { drag = null; knob2 = null; });
 stage.addEventListener('contextmenu', ev => { if (ev.target.closest('.fm-item')) { ev.preventDefault(); openMenu(); } });
 stage.addEventListener('mouseover', ev => { if (ev.target.closest('.fm-item')) emit('hover'); });
 stage.addEventListener('mousemove', ev => {
@@ -598,7 +604,7 @@ const LESSONS = [
     { kind: 'try', head: 'Cool', text: 'Press "Cool".', target: 'ch-cool', setup: () => scene({ panel: true, chip: 70 }), wait: 'choose', when: d => d === 'cool', ok: 'Half speed: about 3,424 on the left fan and 3,638 on the right. The choice in use is full colour with white words; the others are pale.' },
     { kind: 'try', head: 'Full', text: 'Press "Full".', target: 'ch-full', setup: () => scene({ panel: true, chip: 70 }), wait: 'choose', when: d => d === 'full', ok: 'The top speed of each fan: 5,348 on the left, 5,776 on the right. A speed is never below a fan’s lowest or above its top.' },
     { kind: 'try', head: 'My speed', text: 'Drag the slider in the "My speed" panel, under the four buttons.', target: 'sl-my', setup: () => scene({ panel: true, chip: 70 }), wait: 'slide', when: d => d === 'my', ok: 'Dragging the slider, or a tap on the words "My speed", switches to My speed. The panel turns full blue. 0 % is each fan’s lowest speed, 100 % its top.' },
-    { kind: 'try', head: 'Follow temperature', text: 'Press "Follow temperature".', target: 'ch-follow', setup: () => scene({ panel: true, chip: 80 }), wait: 'choose', when: d => d === 'follow', ok: 'It follows the Chip temperature. At or below Start (first 65°) the fans run at their lowest, at Full (first 95°) at their top, and in between it is even.' },
+    { kind: 'try', head: 'Follow temperature', text: 'Press the words "Follow 65° to 95°" in the coral panel.', target: 'ch-follow', setup: () => scene({ panel: true, chip: 80 }), wait: 'choose', when: d => d === 'follow', ok: 'This is Follow temperature. It follows the Chip temperature. The line has two knobs: the left one is Start (first 65°), the right one is Full (first 95°). At or below Start the fans run at their lowest, at Full at their top, and in between it is even.' },
     { kind: 'check', head: 'Quick check', text: 'Start is 65°, Full is 95°, the chip is 80°. Where are the fans?', answers: ['Halfway between lowest and top', 'At the lowest speed', 'At the top speed'], right: 0, ok: 'Right: 80° is halfway between 65° and 95°.', setup: () => scene({ panel: true, chip: 80, choice: 'follow' }) },
     { kind: 'try', head: 'For how long', text: 'Cool is on. In the line "For", press "10 min".', target: 'for-10', setup: () => scene({ panel: true, choice: 'cool', chip: 70 }), wait: 'lasting', when: d => d === '10', ok: 'The status line counts down: "You decide: Cool · 10 min left". When the time is up the Mac gets the fans back. The line also has 30 min, 1 hour and Until I change, and works with every choice except Automatic.' },
     { kind: 'look', head: 'The amber note', text: 'The first time you pick a choice other than Automatic, an amber note says "Setting the fans needs your OK once", with the button "Allow fan control…". The Mac asks for your Mac password in its own dialog. The app never sees it.', target: 'note', setup: () => scene({ panel: true, note: { text: 'Setting the fans needs your OK once' } }) },
