@@ -135,8 +135,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         item.menu = nil
     }
 
-    /// Titles of the right-click menu, in order (a separator between the second and the third).
-    static let rightMenuTitles = ["Automatic", "Cool for 10 min", "Graphs\u{2026}", "Settings\u{2026}"]
+    /// Titles of the right-click menu, in order (a separator after the second and after the fourth).
+    static let rightMenuTitles = ["Automatic", "Cool for 10 min", "Graphs\u{2026}", "Settings\u{2026}", "Quit AMS Fan Menu"]
 
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
@@ -150,7 +150,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         graphs.setAccessibilityIdentifier("fanMenuRightGraphs")
         let settings = NSMenuItem(title: t[3], action: #selector(rightSettings), keyEquivalent: "")
         settings.setAccessibilityIdentifier("fanMenuRightSettings")
-        for entry in [auto, cool, .separator(), graphs, settings] {
+        let quit = NSMenuItem(title: t[4], action: #selector(rightQuit), keyEquivalent: "")
+        quit.setAccessibilityIdentifier("fanMenuRightQuit")
+        for entry in [auto, cool, .separator(), graphs, settings, .separator(), quit] {
             entry.target = self
             menu.addItem(entry)
         }
@@ -161,6 +163,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     @objc private func rightCool() { model.choose(.cool, by: .outside, forSeconds: 600) }
     @objc private func rightGraphs() { openGraphAction() }
     @objc private func rightSettings() { openSettingsAction() }
+    @objc private func rightQuit() { NSApp.terminate(nil) }
 
     /// Opens or closes the panel. The panel does not come to the front: the app you work in keeps the keyboard.
     @objc func toggle() {

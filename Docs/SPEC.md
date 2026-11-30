@@ -312,7 +312,7 @@ The notification `com.schabbauer.AMSFanMenu.openGraph` opens the large graph win
 - Sign: "Amber dot in a graph - a notice was sent here; point at it to read it". Amber keeps its one meaning, a note. The swatch is the existing amber circle (`SignKind.amber`); no new sign kind.
 
 ### Right-click menu (0.7)
-- A right click or control-click on the fan mark shows: "Automatic", "Cool for 10 min", a line, "Graphs…", "Settings…" (`StatusItemController.rightMenuTitles`; ids `fanMenuRightAutomatic`, `fanMenuRightCool`, `fanMenuRightGraphs`, `fanMenuRightSettings`). A tick stands beside Automatic while the Mac decides. An open panel is closed first. A left click opens the panel as before.
+- A right click or control-click on the fan mark shows: "Automatic", "Cool for 10 min", a line, "Graphs…", "Settings…", and from 0.7.1 a line and "Quit AMS Fan Menu" (`StatusItemController.rightMenuTitles`; ids `fanMenuRightAutomatic`, `fanMenuRightCool`, `fanMenuRightGraphs`, `fanMenuRightSettings`, `fanMenuRightQuit`). Quit calls `NSApp.terminate`, the same path as Settings' Quit button (fans handed back, clean exit, the keeper does not reopen it). A tick stands beside Automatic while the Mac decides. An open panel is closed first. A left click opens the panel as before.
 - "Cool for 10 min" is Cool for 600 seconds, asked as from outside: the "For" pick stays as it was. "Automatic" is the same as the Automatic button.
 
 ### For other apps (0.7)
