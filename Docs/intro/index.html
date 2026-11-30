@@ -464,7 +464,7 @@ function renderStage() {
   const bar = `<div class="fm-mbar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span class="fm-sp"></span>
       <button class="fm-item ${S.panel || S.menu ? 'open' : ''}" data-act="item" data-t="item" aria-label="AMS Fan Menu, ${blue ? 'you decide' : 'the Mac decides'}" style="color:${blue ? 'var(--c-fan)' : 'var(--menubar-fg)'}">${glyph(18, 2, FAN)}<span class="fm-tip">${esc(hoverWords()).replace('\n', '<br>')}</span></button>
       <span>Wed 25 Nov&nbsp; 14:40</span></div>`;
-  const menu = S.menu ? `<div class="fm-ctx" data-t="menu" role="menu"><button data-act="m-auto" data-t="m-auto"><span class="tk">${blue ? '' : '✓'}</span>Automatic</button><button data-act="m-cool" data-t="m-cool"><span class="tk"></span>Cool for 10 min</button><hr><button data-act="m-graphs" data-t="m-graphs"><span class="tk"></span>Graphs…</button><button data-act="m-settings" data-t="m-settings"><span class="tk"></span>Settings…</button></div>` : '';
+  const menu = S.menu ? `<div class="fm-ctx" data-t="menu" role="menu"><button data-act="m-auto" data-t="m-auto"><span class="tk">${blue ? '' : '✓'}</span>Automatic</button><button data-act="m-cool1" data-t="m-cool1"><span class="tk"></span>Cool for 1 min</button><button data-act="m-cool" data-t="m-cool"><span class="tk"></span>Cool for 10 min</button><hr><button data-act="m-graphs" data-t="m-graphs"><span class="tk"></span>Graphs…</button><button data-act="m-settings" data-t="m-settings"><span class="tk"></span>Settings…</button></div>` : '';
   const banner = S.banner ? `<div class="fm-banner" data-t="banner">${tile(26)}<div><b>AMS Fan Menu</b><span class="bd">${esc(S.banner.body)}</span></div>${S.banner.btn ? `<button class="fm-mbtn bb" data-act="banner-btn" data-t="banner-btn">${S.banner.btn}</button>` : ''}</div>` : '';
   const practice = S.practice.length ? `<div class="fm-practice" data-t="practice"><small>Practice box. It is not in the real app. It stands in for things that happen on your Mac.</small>${S.practice.map(k => `<button data-act="p-${k}" data-t="p-${k}">${PRACTICE[k]()}</button>`).join('')}</div>` : '';
   const sp = speeds(), mean = Math.max(sp[0], sp[1]);
@@ -521,6 +521,7 @@ stage.addEventListener('click', ev => {
     case 'lasting': S.lasting = id; if (appDecides()) S.left = LASTMIN[id]; renderStage(); emit('lasting', id); break;
     case 'graph-small': set({ panel: false, graph: true, settings: false, pt: null }); renderStage(); emit('graph-open', 'small'); break;
     case 'm-auto': set({ menu: false }); choose('automatic'); break;
+    case 'm-cool1': set({ menu: false, lasting: S.lasting }); choose('cool'); S.left = 1; renderStage(); break;
     case 'm-cool': set({ menu: false, lasting: S.lasting }); choose('cool'); S.left = 10; renderStage(); break;
     case 'm-graphs': set({ menu: false, graph: true, settings: false, pt: null }); renderStage(); emit('graph-open', 'menu'); break;
     case 'm-settings': set({ menu: false, settings: true, spage: 'settings', graph: false }); renderStage(); emit('settings'); break;

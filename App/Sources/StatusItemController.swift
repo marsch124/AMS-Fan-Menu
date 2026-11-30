@@ -135,8 +135,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         item.menu = nil
     }
 
-    /// Titles of the right-click menu, in order (a separator after the second and after the fourth).
-    static let rightMenuTitles = ["Automatic", "Cool for 10 min", "Graphs\u{2026}", "Settings\u{2026}", "Quit AMS Fan Menu"]
+    /// Titles of the right-click menu, in order (a separator after the third and after the fifth).
+    static let rightMenuTitles = ["Automatic", "Cool for 1 min", "Cool for 10 min", "Graphs\u{2026}", "Settings\u{2026}", "Quit AMS Fan Menu"]
 
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
@@ -144,15 +144,17 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let auto = NSMenuItem(title: t[0], action: #selector(rightAutomatic), keyEquivalent: "")
         auto.state = model.choice.appDecides ? .off : .on
         auto.setAccessibilityIdentifier("fanMenuRightAutomatic")
-        let cool = NSMenuItem(title: t[1], action: #selector(rightCool), keyEquivalent: "")
+        let coolMinute = NSMenuItem(title: t[1], action: #selector(rightCoolMinute), keyEquivalent: "")
+        coolMinute.setAccessibilityIdentifier("fanMenuRightCoolMinute")
+        let cool = NSMenuItem(title: t[2], action: #selector(rightCool), keyEquivalent: "")
         cool.setAccessibilityIdentifier("fanMenuRightCool")
-        let graphs = NSMenuItem(title: t[2], action: #selector(rightGraphs), keyEquivalent: "")
+        let graphs = NSMenuItem(title: t[3], action: #selector(rightGraphs), keyEquivalent: "")
         graphs.setAccessibilityIdentifier("fanMenuRightGraphs")
-        let settings = NSMenuItem(title: t[3], action: #selector(rightSettings), keyEquivalent: "")
+        let settings = NSMenuItem(title: t[4], action: #selector(rightSettings), keyEquivalent: "")
         settings.setAccessibilityIdentifier("fanMenuRightSettings")
-        let quit = NSMenuItem(title: t[4], action: #selector(rightQuit), keyEquivalent: "")
+        let quit = NSMenuItem(title: t[5], action: #selector(rightQuit), keyEquivalent: "")
         quit.setAccessibilityIdentifier("fanMenuRightQuit")
-        for entry in [auto, cool, .separator(), graphs, settings, .separator(), quit] {
+        for entry in [auto, coolMinute, cool, .separator(), graphs, settings, .separator(), quit] {
             entry.target = self
             menu.addItem(entry)
         }
@@ -160,6 +162,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func rightAutomatic() { model.choose(.automatic) }
+    @objc private func rightCoolMinute() { model.choose(.cool, by: .outside, forSeconds: 60) }
     @objc private func rightCool() { model.choose(.cool, by: .outside, forSeconds: 600) }
     @objc private func rightGraphs() { openGraphAction() }
     @objc private func rightSettings() { openSettingsAction() }

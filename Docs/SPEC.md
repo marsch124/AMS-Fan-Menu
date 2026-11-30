@@ -312,12 +312,17 @@ The notification `com.schabbauer.AMSFanMenu.openGraph` opens the large graph win
 - Sign: "Amber dot in a graph - a notice was sent here; point at it to read it". Amber keeps its one meaning, a note. The swatch is the existing amber circle (`SignKind.amber`); no new sign kind.
 
 ### Right-click menu (0.7)
-- A right click or control-click on the fan mark shows: "Automatic", "Cool for 10 min", a line, "Graphs…", "Settings…", and from 0.7.1 a line and "Quit AMS Fan Menu" (`StatusItemController.rightMenuTitles`; ids `fanMenuRightAutomatic`, `fanMenuRightCool`, `fanMenuRightGraphs`, `fanMenuRightSettings`, `fanMenuRightQuit`). Quit calls `NSApp.terminate`, the same path as Settings' Quit button (fans handed back, clean exit, the keeper does not reopen it). A tick stands beside Automatic while the Mac decides. An open panel is closed first. A left click opens the panel as before.
-- "Cool for 10 min" is Cool for 600 seconds, asked as from outside: the "For" pick stays as it was. "Automatic" is the same as the Automatic button.
+- A right click or control-click on the fan mark shows: "Automatic", from 0.7.3 "Cool for 1 min", "Cool for 10 min", a line, "Graphs…", "Settings…", and from 0.7.1 a line and "Quit AMS Fan Menu" (`StatusItemController.rightMenuTitles`; ids `fanMenuRightAutomatic`, `fanMenuRightCoolMinute` (0.7.3), `fanMenuRightCool`, `fanMenuRightGraphs`, `fanMenuRightSettings`, `fanMenuRightQuit`). Quit calls `NSApp.terminate`, the same path as Settings' Quit button (fans handed back, clean exit, the keeper does not reopen it). A tick stands beside Automatic while the Mac decides. An open panel is closed first. A left click opens the panel as before.
+- "Cool for 1 min" (0.7.3) is Cool for 60 seconds and "Cool for 10 min" is Cool for 600 seconds, both asked as from outside: the "For" pick stays as it was. "Automatic" is the same as the Automatic button.
 
 ### A 1 min pick in the "For" line (0.7.2)
 - The line "For" has a new first pick "1 min" (`Lasting.oneMinute`, 60 s). Before: four picks (10 min, 30 min, 1 hour, Until I change); now five. In sentences it reads "1 minute" (for example "Cool for 1 minute"); the countdown follows the existing rule ("1 min left", then "under a minute left"). Useful to hear or test a choice quickly.
 - A 1 min choice is shorter than 2 minutes (rule `Worth`, at least 120 s), so "Was the choice worth it" adds no line, and "A word when a timed choice ends" says only "Cool is over. The Mac has the fans again."
+
+### Cool for 1 min in the right-click menu (0.7.3)
+- New entry "Cool for 1 min" (selector `rightCoolMinute`, id `fanMenuRightCoolMinute`): Cool for 60 seconds, asked as from outside like "Cool for 10 min", so the "For" pick stays as it was. While it runs the "For" line shows "1 min" in full colour.
+- Before (0.7.1/0.7.2): 5 entries (Automatic, Cool for 10 min, Graphs…, Settings…, Quit AMS Fan Menu, lines not counted). Now 6: Automatic, Cool for 1 min, Cool for 10 min, line, Graphs…, Settings…, line, Quit AMS Fan Menu (`StatusItemController.rightMenuTitles`).
+- A 1 min choice is under 120 s (rule `Worth`), so no "worth it" line.
 
 ### For other apps (0.7)
 - AMS Deck Mate 0.22 has a second live key, "Fans 1,650" ("Fans off" when the fans are stopped), read from the `fans` figures of `now.json`; a press opens the graphs (`openGraph`). Fan Menu did not change for this: `now.json` is unchanged.
@@ -377,6 +382,8 @@ Not proven yet:
 - 0.7 (build 10, 25 Nov 2026): the heat notice and the "Too hot" notice name the app working hardest (`BusiestApp`); a fan check-up in Settings (`FanCheck`, "Check the fans", 10 seconds, 90 %); a fan falling short brings a notice, a What happened line and a dot (`FanShort`, 80 %, 30 seconds, once in 6 hours); amber dots in the large graphs where a notice was sent (`NoticeMark`, `History.notice`, kept 6 hours, words on pointing); a right-click menu on the fan mark; check hooks `--busiest`, `--right-menu-items`, `checkFans`. AMS Deck Mate 0.22 shows "Fans 1,650" from the unchanged `now.json`. The helper did not change (version 2), so no password is needed. 59 rule tests.
 
 - 0.7.2 (30 Nov 2026): the "For" line gets a first pick "1 min" (`Lasting.oneMinute`, 60 s), five picks in all; no "worth it" line and only the short ending word for it (under 2 minutes).
+
+- 0.7.3 (30 Nov 2026): the right-click menu gets "Cool for 1 min" (`rightCoolMinute`, `fanMenuRightCoolMinute`, 60 s, asked as from outside); 6 entries instead of 5.
 
 
 ## Icon files
