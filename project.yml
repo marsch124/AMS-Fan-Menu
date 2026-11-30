@@ -23,8 +23,8 @@ targets:
       path: App/Config/Info.plist
       properties:
         CFBundleDisplayName: AMS Fan Menu
-        CFBundleShortVersionString: "0.7.1"
-        CFBundleVersion: "11"
+        CFBundleShortVersionString: "0.7.2"
+        CFBundleVersion: "12"
         CFBundleIconFile: AppIcon
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
