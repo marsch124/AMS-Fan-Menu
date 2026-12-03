@@ -27,7 +27,7 @@ struct PanelView: View {
 
     private var header: some View {
         HStack(spacing: 7) {
-            AppTile(size: 22)
+            FanTileView(size: 22, show: model.flourish, startedAt: model.flourishStartedAt)
             Text("AMS Fan Menu").font(.headline)
             Text(AppInfo.version).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("panelVersion")
             Spacer()

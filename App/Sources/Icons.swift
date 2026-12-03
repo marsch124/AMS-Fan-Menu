@@ -58,7 +58,7 @@ enum TileArt {
 
     /// Draws the tile into an AppKit drawing (y pointing up). `square`: no round corners, for the app icon,
     /// which the Mac rounds itself.
-    static func draw(in rect: CGRect, context: CGContext, square: Bool = false) {
+    static func draw(in rect: CGRect, context: CGContext, square: Bool = false, blank: Bool = false) {
         context.saveGState()
         if !square {
             let radius = rect.width * corner
@@ -68,14 +68,15 @@ enum TileArt {
         context.setFillColor(blue.cgColor)
         context.fill(rect)
         context.restoreGState()
+        if blank { return }
         let inset = rect.width * 0.13
         Glyph.fan.draw(in: rect.insetBy(dx: inset, dy: inset), color: .white, context: context, stroke: 2.1)
     }
 
-    static func image(size: CGFloat, square: Bool = false) -> NSImage {
+    static func image(size: CGFloat, square: Bool = false, blank: Bool = false) -> NSImage {
         NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            draw(in: rect, context: context, square: square)
+            draw(in: rect, context: context, square: square, blank: blank)
             return true
         }
     }

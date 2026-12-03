@@ -15,6 +15,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let model: AppModel
     private var bag = Set<AnyCancellable>()
     private var lastDrawn: FanChoice?
+    private let player = FlourishPlayer()
     /// The app that had the keyboard when the panel opened; it gets it back when the panel closes.
     private var previousApp: NSRunningApplication?
     private var outsideClicks: Any?
@@ -65,6 +66,17 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         model.$fans.map { _ in () }.merge(with: model.$chip.map { _ in () })
             .throttle(for: .seconds(4), scheduler: RunLoop.main, latest: true)
             .sink { [weak self] _ in self?.redraw(force: false) }
+            .store(in: &bag)
+        // A show for the mark when you switch the fans on yourself.
+        player.draw = { [weak self] pose in
+            guard let self, let button = self.item?.button else { return }
+            button.image = StatusItemController.image(appDecides: self.model.choice.appDecides, pose: pose)
+        }
+        model.$flourish.receive(on: RunLoop.main)
+            .sink { [weak self] show in
+                guard let self, let show else { return }
+                self.player.play(show) { [weak self] in self?.redraw(force: true) }
+            }
             .store(in: &bag)
         redraw(force: true)
         // Lets a check from outside open the panel, so the real thing can be photographed.
@@ -202,16 +214,22 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         if button.toolTip != words { button.toolTip = words }
         button.setAccessibilityLabel(Words.hover(choice))
         guard force || lastDrawn?.appDecides != choice.appDecides else { return }
+        if player.isRunning && !force { return }
         lastDrawn = choice
         button.image = StatusItemController.image(appDecides: choice.appDecides)
     }
 
     /// The fan mark: black (white at night) while the Mac decides, blue while the app runs the fans.
     /// The colours settle when the Mac draws it, so one picture is right by day and by night.
-    static func image(appDecides: Bool) -> NSImage {
+    static func image(appDecides: Bool, pose: Flourish.Pose = Flourish.Pose()) -> NSImage {
         let side: CGFloat = 18
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            // During a show the fan is turned, squeezed or moved about its middle.
+            context.translateBy(x: rect.midX + pose.dx, y: rect.midY + pose.dy)
+            context.rotate(by: pose.turn)
+            context.scaleBy(x: pose.scaleX, y: pose.scaleY)
+            context.translateBy(x: -rect.midX, y: -rect.midY)
             // A slightly heavier line than in the panel, so the small mark stays clear.
             Glyph.fan.draw(in: rect.insetBy(dx: 0.5, dy: 0.5), color: appDecides ? Palette.fanNS : Palette.inkNS,
                            context: context, stroke: 2.0)

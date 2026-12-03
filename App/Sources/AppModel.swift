@@ -63,6 +63,10 @@ final class AppModel: ObservableObject {
     enum Cause { case you, outside, call, callEnd, power, wake, hours, hoursEnd }
 
     @Published private(set) var choice: FanChoice = .automatic
+    /// A show for the fan mark: set when you switch the fans on yourself; `startedAt` tells the panel when.
+    @Published private(set) var flourish: Flourish?
+    private(set) var flourishStartedAt = Date()
+    private var lastFlourish: Flourish?
     @Published private(set) var fans: [FanNow] = []
     @Published private(set) var chip: Double?
     @Published private(set) var graphics: Double?
@@ -548,6 +552,15 @@ final class AppModel: ObservableObject {
             let howLong = forSeconds.map(OutsideAsk.words(seconds:)) ?? lasting.words
             Diary.note("Choice: \(new.title)" + (endsAt != nil ? " for \(howLong ?? lasting.title)" : ""))
             if yours { tell(new.title + (howLong.map { " for \($0)" } ?? "")) }
+            if yours, before != new, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                let show = Flourish.random(not: lastFlourish)
+                lastFlourish = show
+                flourishStartedAt = Date()
+                flourish = show
+                DispatchQueue.main.asyncAfter(deadline: .now() + Flourish.seconds) { [weak self] in
+                    if self?.flourish == show { self?.flourish = nil }
+                }
+            }
             changed(to: new)
         }
         // Quiet on a Mac that is already cool: straight to the rest, without a second at the lowest speed first.

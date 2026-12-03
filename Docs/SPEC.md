@@ -1,4 +1,4 @@
-# AMS Fan Menu 0.7.5 (build 15, 30 Nov 2026) - Specification
+# AMS Fan Menu 0.7.6 (build 16, 3 Dec 2026) - Specification
 
 ## Purpose
 
@@ -413,3 +413,4 @@ Not proven yet:
 ## Icon files
 
 The fan is drawn once as numbers (three blades around a hub on a 24-point grid) and used in three places: `App/Sources/Icons.swift` (panel, menu bar, signs), `Tools/make-icon.py` with `Tools/fan-outline.swift` (the app icon; the line is turned into a filled outline because the Mac's layered icon fills whatever it is given), and the mark `fan` in the AMS Icon Library.
+- 0.7.6 (build 16, 3 Dec 2026): a random show for the fan mark when you switch the fans on yourself (`Flourish`, `FlourishPlayer`, `FanTileView` in Flourish.swift). Trigger: `AppModel.choose` with cause you or outside, the choice really changes, not Automatic; not for rules (call, power, wake, hours); not when the Mac's Reduce motion is on. Seven shows (spinUp, windUp, wobble, breathe, shake, flip, twirl), 1.8 s, picked at random, never the same twice in a row; each ends at pose 0. The menu bar mark redraws at 30 frames a second while it runs (`StatusItemController.image(appDecides:pose:)`); the panel header tile draws the white fan in a Canvas (`TimelineView`). No rule, setting or helper change.
