@@ -460,6 +460,11 @@ struct SettingsView: View {
 
     private var guidePage: some View {
         VStack(alignment: .leading, spacing: 12) {
+            Link(destination: URL(string: "https://claude.ai/artifact/FH8QwsJ4gmEbdHAjwTppRs")!) {
+                Text("Course: learn it with a practice screen").font(.callout.weight(.semibold))
+                .foregroundStyle(Palette.fan(scheme))
+            }
+            .accessibilityIdentifier("guide-course")
             ForEach(Guide.howItWorks) { section in
                 // Short paragraphs, a little air between them: a blank line in the text starts a new one.
                 VStack(alignment: .leading, spacing: 5) {

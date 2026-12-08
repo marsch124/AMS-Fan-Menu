@@ -59,6 +59,9 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7.7", date: "8 Dec 2026", items: [
+            "New: How it works starts with a line, \"Course: learn it with a practice screen\", that opens this app's course in the browser: a practice screen where you try every part without touching your own fans.",
+        ]),
         Release(version: "0.7.6", date: "3 Dec 2026", items: [
             "New: a small show for the fan mark. When you switch the fans on yourself (a tap on Quiet, Cool, Full, My speed or Follow temperature, a choice from the right-click menu, or a key on AMS Deck Mate), the fan in the menu bar and the little fan in the panel's header play a short random show of about two seconds.",
             "New: seven different shows, picked by chance and never the same one twice in a row: Spin up (slow start, whirl, slow stop), Wind up (a little back, then a fast turn), Wobble (swings like a pendulum), Breathe (grows and shrinks while it turns), Shake (shivers, then settles), Flip (turns over like a coin) and Twirl (spins and hops).",
