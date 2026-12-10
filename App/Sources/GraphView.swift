@@ -392,6 +392,7 @@ struct LargeGraph: View {
                 .foregroundStyle(on ? Color.white : Color.primary)
                 .padding(.horizontal, 12).frame(height: 26)
                 .background(RoundedRectangle(cornerRadius: 8).fill(on ? Palette.fanFill(scheme) : Color.primary.opacity(0.07)))
+                .overlay(Dashed(on: on, colour: Color.secondary, radius: 8))
         }
         .buttonStyle(PressStyle()).accessibilityIdentifier("span-\(item.rawValue == "sixHours" ? "six" : item.rawValue)")
     }
@@ -515,6 +516,7 @@ struct LargeGraph: View {
                 .foregroundStyle(on ? Color.white : Color.primary)
                 .padding(.horizontal, 9).frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 8).fill(on ? fill : Color.primary.opacity(0.07)))
+                .overlay(Dashed(on: on, colour: Color.secondary, radius: 8))
         }
         .buttonStyle(PressStyle()).accessibilityIdentifier("show-\(pick.rawValue)")
     }

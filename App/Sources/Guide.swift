@@ -42,7 +42,7 @@ enum Guide {
         GuideSign(kind: .markBlack, name: "Black fan mark (white at night)", meaning: "The Mac decides how fast the fans turn."),
         GuideSign(kind: .markBlue, name: "Blue fan mark", meaning: "Your choice is on, not Automatic. It stays blue while Quiet lets the fans rest (\"fans resting\")."),
         GuideSign(kind: .buttonFull, name: "A button in full colour", meaning: "The choice or pick in use now: a choice (the My speed panel full blue and the Follow temperature panel full coral), a time in the \"For\" line, a time in the large graph, a graph that is shown, the heat notice level. Quiet stays in full colour while the fans rest."),
-        GuideSign(kind: .buttonPale, name: "A pale button with a dashed frame", meaning: "Not on: a choice or time you can tap (the My speed panel pale blue, the Follow temperature panel pale coral). Also a graph that is hidden."),
+        GuideSign(kind: .buttonPale, name: "A pale button with a dashed frame", meaning: "Not on: a choice or time you can tap (the My speed panel pale blue, the Follow temperature panel pale coral), or a graph that is hidden."),
         GuideSign(kind: .green, name: "Green", meaning: "The Mac decides (Automatic). Also the line in a graph where the Mac itself took the fans to full."),
         GuideSign(kind: .blue, name: "Blue", meaning: "A fan speed you set, and the fan speed line in the graph."),
         GuideSign(kind: .coral, name: "Coral", meaning: "Temperature (words, the two knobs of the Follow temperature panel, and the line of each of the five temperature graphs: Chip, Graphics, Battery, Storage and Case)."),
@@ -62,6 +62,7 @@ enum Guide {
         Release(version: "0.7.10", date: "10 Dec 2026", items: [
             "Removed: the green line \"The Mac decides\" above the buttons. It only repeated the green Automatic button. The line still shows when it says more, for example \"You decide: Cool \u{00B7} 8 min left\" or a reason.",
             "New: every button that is not on has a thin dashed frame in its own colour: Quiet, Cool, Full, My speed, Follow and the For times. The one in use is full colour with no frame. Before, the buttons that were off were only pale.",
+            "Changed: the buttons in the large graph window (15 minutes, 1 hour, 6 hours and the show/hide buttons) also get the dashed frame when they are not on, so the sign means the same everywhere.",
             "Changed: How it works, Signs in this app: a dashed frame = not on; full colour = in use.",
         ]),
         Release(version: "0.7.9", date: "10 Dec 2026", items: [
