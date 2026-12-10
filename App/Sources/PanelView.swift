@@ -114,10 +114,14 @@ struct PanelView: View {
                         .font(.callout).monospacedDigit().accessibilityIdentifier("power")
                 }
             }
-            Text(Words.status(model.choice, left: model.leftWords, reason: model.reason, resting: model.resting))
+            // 0.7.10: the plain "The Mac decides" only repeated the green Automatic button, so it is left out.
+            let status = Words.status(model.choice, left: model.leftWords, reason: model.reason, resting: model.resting)
+            if status != "The Mac decides" {
+            Text(status)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(model.choice.appDecides ? Palette.fan(scheme) : Palette.mac(scheme))
                 .accessibilityIdentifier("statusLine")
+            }
         }
     }
 
@@ -144,6 +148,7 @@ struct PanelView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 2)
             .background(on ? colours.fill : Palette.pale(colours.words, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(Dashed(on: on, colour: colours.words, radius: 9))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -172,6 +177,7 @@ struct PanelView: View {
                         .frame(height: 20)
                         .background(on ? Palette.fanFill(scheme) : Palette.pale(Palette.fan(scheme), scheme),
                                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .overlay(Dashed(on: on, colour: Palette.fan(scheme), radius: 6))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
@@ -232,6 +238,7 @@ struct PanelView: View {
         }
         .frame(height: 28)
         .background(on ? Palette.fanFill(scheme) : Palette.pale(blue, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(Dashed(on: on, colour: blue, radius: 9))
     }
 
     /// Follow temperature (0.7.5): one slim panel like My speed. The words on the left with both figures, and inside
@@ -266,6 +273,7 @@ struct PanelView: View {
         }
         .frame(height: 28)
         .background(on ? Palette.heatFill(scheme) : Palette.pale(heat, scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(Dashed(on: on, colour: heat, radius: 9))
     }
 }
 
@@ -365,5 +373,18 @@ struct DragSlider: View {
             }
         }
         .accessibilityIdentifier(id)
+    }
+}
+
+
+/// 0.7.10: a button that is not on gets a thin dashed frame in its own colour; the one in use is full colour, no frame.
+struct Dashed: View {
+    let on: Bool
+    let colour: Color
+    let radius: CGFloat
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(colour.opacity(on ? 0 : 0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 2.5]))
+            .allowsHitTesting(false)
     }
 }

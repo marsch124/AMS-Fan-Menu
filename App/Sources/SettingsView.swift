@@ -497,7 +497,7 @@ struct SettingsView: View {
         case .markBlack: GlyphView(glyph: .fan, size: 18).foregroundStyle(Color.primary)
         case .markBlue: GlyphView(glyph: .fan, size: 18).foregroundStyle(Palette.fan(scheme))
         case .buttonFull: box.fill(Palette.fanFill(scheme)).frame(width: 28, height: 14)
-        case .buttonPale: box.fill(Palette.pale(Palette.fan(scheme), scheme)).frame(width: 28, height: 14)
+        case .buttonPale: box.fill(Palette.pale(Palette.fan(scheme), scheme)).overlay(Dashed(on: false, colour: Palette.fan(scheme), radius: 4)).frame(width: 28, height: 14)
         case .green: Circle().fill(Palette.macFill(scheme)).frame(width: 12, height: 12)
         case .blue: Circle().fill(Palette.fanFill(scheme)).frame(width: 12, height: 12)
         case .coral: Circle().fill(Palette.heatFill(scheme)).frame(width: 12, height: 12)
