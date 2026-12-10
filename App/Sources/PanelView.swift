@@ -157,10 +157,10 @@ struct PanelView: View {
         Presets.hint(choice, quiet: model.quietPercent, cool: model.coolPercent)
     }
 
-    /// "For 1 min · 10 min · 30 min · 1 hour · Until I change": how long a choice stays on before the Mac gets the
+    /// "For 1m · 3m · 5m · 10m · 30m · 1h · No end": how long a choice stays on before the Mac gets the
     /// fans back. The time in use is full colour.
     private var lastingLine: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 3) {
             Text("For").font(.caption).foregroundStyle(.secondary).fixedSize()
             ForEach(Lasting.allCases, id: \.self) { one in
                 // A time another app asked for shows here while it runs (0.3.1); then his own pick again.
@@ -168,7 +168,7 @@ struct PanelView: View {
                 Button { model.setLasting(one) } label: {
                     Text(one.title).font(.caption.weight(.medium)).lineLimit(1).fixedSize()
                         .foregroundStyle(on ? Color.white : Palette.fan(scheme))
-                        .padding(.horizontal, 5)
+                        .padding(.horizontal, 4)
                         .frame(height: 20)
                         .background(on ? Palette.fanFill(scheme) : Palette.pale(Palette.fan(scheme), scheme),
                                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -261,7 +261,7 @@ struct PanelView: View {
                         range: Follow.startRange.lowerBound...Follow.fullRange.upperBound, step: Follow.step,
                         tint: on ? Color.white : Palette.heatFill(scheme), onFill: on,
                         setLow: { model.setFollow(start: $0) }, setHigh: { model.setFollow(full: $0) })
-                .help("Left knob: Start, the fans speed up from here. Right knob: Full, the fans are at their top from here.")
+                .help("Left knob: Start, at or below it the fans run at their lowest. Right knob: Full, at or above it the fans run at their top. In between, the speed rises evenly.")
                 .padding(.trailing, 8)
         }
         .frame(height: 28)

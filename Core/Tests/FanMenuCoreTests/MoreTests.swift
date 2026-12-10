@@ -75,7 +75,11 @@ final class MoreTests: XCTestCase {
 
     func testLastingEndsAndSaysHowMuchIsLeft() {
         XCTAssertEqual(Lasting.oneMinute.seconds, 60)   // 0.7.2
-        XCTAssertEqual(Lasting.oneMinute.title, "1 min")
+        XCTAssertEqual(Lasting.oneMinute.title, "1m")
+        XCTAssertEqual(Lasting.threeMinutes.seconds, 180)   // 0.7.9
+        XCTAssertEqual(Lasting.fiveMinutes.seconds, 300)
+        XCTAssertEqual(Lasting.untilChanged.title, "No end")
+        XCTAssertEqual(Lasting.allCases.count, 7)
         XCTAssertEqual(Lasting.oneMinute.words, "1 minute")
         XCTAssertEqual(Lasting.allCases.first, .oneMinute)
         XCTAssertEqual(Lasting.tenMinutes.seconds, 600)

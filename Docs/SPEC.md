@@ -36,7 +36,7 @@ From top to bottom:
    - Good to know: Apple documents none of these sensors (storage, case, power). The names are the ones fan tools commonly use, so the figures are the Mac's own but their meaning is by common use.
 4. Status line: "The Mac decides" or "You decide: Cool" (with the choice in use).
 5. The six choices. From 0.7.4 the order is: the four buttons (Automatic, Quiet, Cool, Full), then the My speed panel, then the "For" line, then Follow temperature, a slim panel since 0.7.5 (see "The My speed panel (0.7.4)" and "The Follow temperature panel (0.7.5)"). Before 0.7.4 the "For" line stood directly under the four buttons, My speed and its slider came after it, then Follow temperature.
-6. The line "For" (0.2; from 0.7.4 under the My speed panel, above Follow temperature): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change.
+6. The line "For" (0.2; from 0.7.4 under the My speed panel, above Follow temperature): 1m (from 0.7.2), 3m and 5m (from 0.7.9), 10m, 30m, 1h, No end (was "Until I change" before 0.7.9). From 0.7.9 the labels are short and the buttons have 4-point side padding and 3-point gaps so all seven fit on one line.
 7. When needed, an amber note (helper approval, too hot, after wake, helper update).
 8. At the bottom, the small graph of the last 15 minutes (0.2). From 0.6 a caption under it names the temperature it shows: "Chip, last 15 minutes · tap for the large graph" (before 0.6: "Last 15 minutes · tap for the large graph"); with the setting `smallGraph` on battery or case the first word is "Battery" or "Case".
 
@@ -81,10 +81,10 @@ Before 0.3 Quiet always held both fans at the Quiet speed (at least the lowest r
 
 ## A choice for a limited time (0.2)
 
-- The line "For" under the My speed panel (0.7.4; before, under the four buttons): 1 min (from 0.7.2), 10 min, 30 min, 1 hour, Until I change. It applies to every choice except Automatic. The pick in use is drawn in full colour.
+- The line "For" under the My speed panel (0.7.4; before, under the four buttons): 1m (from 0.7.2), 3m and 5m (from 0.7.9), 10m, 30m, 1h, No end (was "Until I change" before 0.7.9). From 0.7.9 the labels are short and the buttons have 4-point side padding and 3-point gaps so all seven fit on one line. It applies to every choice except Automatic. The pick in use is drawn in full colour.
 - When the time is up the app gives the fans back, switches to Automatic and notes it in What happened ("The time was up: the Mac has the fans again"). The status line counts down, for example "You decide: Cool · 8 min left".
 - Tapping a choice, or a time, starts the time afresh.
-- The pick is remembered (default Until I change).
+- The pick is remembered (default No end).
 - A time of its own (0.3.1): a wish from another app may carry its own time (see "For other apps"). It applies to that one choice only: the end is set from it instead of from the pick, the pick in UserDefaults is not touched, and the "For" line draws the time that runs in full colour (the one of the four with the same number of seconds; none when it is not one of them) until the choice ends or changes. Rule `OutsideAsk.shown`. A tap on a time in the line while such a time runs takes over at once, also on the pick already stored. The time of its own is dropped when the fans go back to the Mac, when a call switches to Quiet, and when a choice comes back after battery, a call or sleep (those follow the pick).
 
 ## Graphs (0.2, 0.4, 0.4.1, 0.5, 0.6)

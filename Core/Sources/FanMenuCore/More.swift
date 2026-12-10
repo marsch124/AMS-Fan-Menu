@@ -397,11 +397,13 @@ public enum FullSeen {
 
 /// How long a choice stays on before the Mac gets the fans back.
 public enum Lasting: String, CaseIterable, Codable, Sendable {
-    case oneMinute, tenMinutes, thirtyMinutes, hour, untilChanged
+    case oneMinute, threeMinutes, fiveMinutes, tenMinutes, thirtyMinutes, hour, untilChanged
 
     public var seconds: Double? {
         switch self {
         case .oneMinute: return 60
+        case .threeMinutes: return 3 * 60
+        case .fiveMinutes: return 5 * 60
         case .tenMinutes: return 10 * 60
         case .thirtyMinutes: return 30 * 60
         case .hour: return 60 * 60
@@ -411,11 +413,13 @@ public enum Lasting: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .oneMinute: return "1 min"
-        case .tenMinutes: return "10 min"
-        case .thirtyMinutes: return "30 min"
-        case .hour: return "1 hour"
-        case .untilChanged: return "Until I change"
+        case .oneMinute: return "1m"
+        case .threeMinutes: return "3m"
+        case .fiveMinutes: return "5m"
+        case .tenMinutes: return "10m"
+        case .thirtyMinutes: return "30m"
+        case .hour: return "1h"
+        case .untilChanged: return "No end"
         }
     }
 
@@ -423,6 +427,8 @@ public enum Lasting: String, CaseIterable, Codable, Sendable {
     public var words: String? {
         switch self {
         case .oneMinute: return "1 minute"
+        case .threeMinutes: return "3 minutes"
+        case .fiveMinutes: return "5 minutes"
         case .tenMinutes: return "10 minutes"
         case .thirtyMinutes: return "30 minutes"
         case .hour: return "1 hour"
