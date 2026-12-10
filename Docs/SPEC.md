@@ -420,3 +420,6 @@ The fan is drawn once as numbers (three blades around a hub on a 24-point grid) 
 ## 0.7.10 (10 Dec 2026)
 - Status line hidden when it would say only "The Mac decides" (repeats the Automatic button). Shown for every other text (your choice, countdown, reason, resting).
 - `Dashed` overlay (PanelView.swift): buttons not on get a 1-point dashed frame (dash 3, gap 2.5) in their own colour at 60 % strength; the four choice buttons, My speed, Follow and the For times. The one on: full colour, no frame.
+
+## 0.7.11 (10 Dec 2026)
+- Status line shown only while the app decides (choice.appDecides). Automatic: no line, with or without a reason.

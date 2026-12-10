@@ -59,6 +59,9 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7.11", date: "10 Dec 2026", items: [
+            "Removed: while Automatic is on there is no status line at all. In 0.7.10 the plain \"The Mac decides\" was gone, but it still showed with a reason, for example \"The Mac decides (on battery)\". The status line now only shows while you decide, for example \"You decide: Cool \u{00B7} 8 min left\".",
+        ]),
         Release(version: "0.7.10", date: "10 Dec 2026", items: [
             "Removed: the green line \"The Mac decides\" above the buttons. It only repeated the green Automatic button. The line still shows when it says more, for example \"You decide: Cool \u{00B7} 8 min left\" or a reason.",
             "New: every button that is not on has a thin dashed frame in its own colour: Quiet, Cool, Full, My speed, Follow and the For times. The one in use is full colour with no frame. Before, the buttons that were off were only pale.",

@@ -114,9 +114,9 @@ struct PanelView: View {
                         .font(.callout).monospacedDigit().accessibilityIdentifier("power")
                 }
             }
-            // 0.7.10: the plain "The Mac decides" only repeated the green Automatic button, so it is left out.
+            // 0.7.11: while the Mac decides there is no status line at all (it repeated the green Automatic button).
             let status = Words.status(model.choice, left: model.leftWords, reason: model.reason, resting: model.resting)
-            if status != "The Mac decides" {
+            if model.choice.appDecides {
             Text(status)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(model.choice.appDecides ? Palette.fan(scheme) : Palette.mac(scheme))
