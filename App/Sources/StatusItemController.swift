@@ -181,6 +181,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     @objc private func rightQuit() { NSApp.terminate(nil) }
 
     /// Opens or closes the panel. The panel does not come to the front: the app you work in keeps the keyboard.
+    /// Opening the app again (Launch Mate key, Alfred, Finder) shows the panel; never closes it.
+    func showPanel() { if !popover.isShown { toggle() } }
+
     @objc func toggle() {
         if popover.isShown {
             popover.performClose(nil)

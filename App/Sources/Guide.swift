@@ -59,6 +59,9 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7.8", date: "10 Dec 2026", items: [
+            "Changed: opening the app while it already runs (a Launch Mate Hyper key, Alfred, Finder) now opens its panel under the menu bar mark. Before: nothing happened.",
+        ]),
         Release(version: "0.7.7", date: "8 Dec 2026", items: [
             "New: How it works starts with a line, \"Course: learn it with a practice screen\", that opens this app's course in the browser: a practice screen where you try every part without touching your own fans.",
         ]),

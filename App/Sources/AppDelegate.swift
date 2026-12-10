@@ -34,6 +34,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         app.run()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        status?.showPanel()
+        return false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
         // For checks: pictures of every screen with sample data, by day and by night.
