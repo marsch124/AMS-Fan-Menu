@@ -466,13 +466,16 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("guide-course")
             ForEach(Guide.howItWorks) { section in
-                // Short paragraphs, a little air between them: a blank line in the text starts a new one.
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(section.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.fan(scheme))
-                    ForEach(Array(section.body.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
-                        Text(paragraph).font(.callout).fixedSize(horizontal: false, vertical: true)
+                // 0.7.12: a title, one picture of the real screen (invented values) and a few short lines.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(section.title).font(.subheadline.weight(.semibold)).foregroundStyle(section.tint.ink(scheme))
+                    if let name = section.picture {
+                        GuidePicture(name: name, marks: section.marks, open: { GuideViewer.show(section) })
                     }
+                    GuideLines(lines: section.lines)
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("guidePart-\(section.picture ?? section.title)")
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Signs in this app").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.fan(scheme))
@@ -529,6 +532,9 @@ struct SettingsView: View {
             Rectangle().fill(Palette.pale(Palette.power(scheme), scheme)).frame(width: 28, height: 16)
         case .paleBlueStretch:
             Rectangle().fill(Palette.pale(Palette.fan(scheme), scheme)).frame(width: 28, height: 16)
+        case .purple: Circle().fill(Palette.storyFill(scheme)).frame(width: 12, height: 12)
+        case .guideNumber: GuideNumber(n: 1, size: 15)
+        case .gapWord: Text("asleep").font(.caption2).foregroundStyle(.secondary)
         case .pointerLine:
             Path { p in p.move(to: CGPoint(x: 15, y: 0)); p.addLine(to: CGPoint(x: 15, y: 18)) }
                 .stroke(Color.primary.opacity(0.45), lineWidth: 1)

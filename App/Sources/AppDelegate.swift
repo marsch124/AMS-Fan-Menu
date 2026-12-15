@@ -47,6 +47,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             NSApp.terminate(nil)
             return
         }
+        // 0.7.12: the pictures of How it works, at 3 pixels a point, with invented values only (Tools/guide-pictures.py).
+        if let index = arguments.firstIndex(of: "--guide-pictures"), index + 1 < arguments.count {
+            Snapshots.writeGuide(to: URL(fileURLWithPath: arguments[index + 1]))
+            NSApp.terminate(nil)
+            return
+        }
+        // 0.7.12: checks How it works: every picture is there and every numbered line has its circle.
+        if arguments.contains("--check-guide") {
+            let problems = Guide.problems()
+            print(problems.isEmpty ? "guide fine: \(Guide.howItWorks.count) parts, \(Guide.howItWorks.filter { $0.picture != nil }.count) pictures" : problems.joined(separator: "\n"))
+            NSApp.terminate(nil)
+            return
+        }
         // For checks: pictures of the large graph with the readings really kept on this Mac. Changes nothing.
         if let index = arguments.firstIndex(of: "--graph-pictures"), index + 1 < arguments.count {
             Snapshots.writeRealGraphs(to: URL(fileURLWithPath: arguments[index + 1]))
@@ -376,6 +389,41 @@ enum Snapshots {
         save(Image(nsImage: TileArt.image(size: 256)), folder.appendingPathComponent("tile-256.png"))
     }
 
+    /// 0.7.12: the screens the guide shows, at 3 pixels a point (the whole-guide picture is far too tall for that, so it is left out).
+    @MainActor
+    static func writeGuide(to folder: URL) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let needsOK = AppModel.Note(kind: .needsOK, text: "Setting the fans needs your OK once. The Mac will ask for your Mac password.")
+        let tooHot = AppModel.Note(kind: .told, text: "Too hot (101°). The Mac has the fans again.")
+        for (scheme, tag) in [(ColorScheme.light, "day"), (ColorScheme.dark, "night")] {
+            let back = scheme == .dark ? Color(white: 0.16) : Color(white: 0.96)
+            let panels: [(String, AppModel)] = [
+                ("panel-timed", .sample(.cool, lasting: .tenMinutes, left: "8 min left")),
+                ("panel-follow", .sample(.follow)),
+                ("panel-needs-ok", .sample(.automatic, note: needsOK, helper: .missing)),
+                ("panel-too-hot", .sample(.automatic, note: tooHot)),
+            ]
+            for (name, model) in panels {
+                save(PanelView(model: model).background(back).environment(\.colorScheme, scheme),
+                     folder.appendingPathComponent("\(name)-\(tag).png"), scale: 3)
+            }
+            let sample = AppModel.sample(.automatic)
+            save(LargeGraph(history: sample.history, now: sample.historyNow, top: sample.topSpeed, shown: GraphPick.allCases).background(back)
+                    .environment(\.colorScheme, scheme), folder.appendingPathComponent("graph-six-\(tag).png"), scale: 3)
+            save(LargeGraph(history: sample.history, now: sample.historyNow, top: sample.topSpeed, shown: [.chip, .fans],
+                            pointAt: sample.historyNow - 45 * 60).background(back)
+                    .environment(\.colorScheme, scheme), folder.appendingPathComponent("graph-point-\(tag).png"), scale: 3)
+            save(SettingsView(model: .sample(.automatic), scrolls: false, startTab: .settings).frame(height: 1200).background(back)
+                    .environment(\.colorScheme, scheme), folder.appendingPathComponent("settings-whole-\(tag).png"), scale: 3)
+            save(SettingsView(model: .sample(.automatic), scrolls: false, startTab: .happened).background(back).environment(\.colorScheme, scheme),
+                 folder.appendingPathComponent("settings-happened-\(tag).png"), scale: 3)
+            for (name, decides) in [("mac-decides", false), ("you-decide", true)] {
+                save(bar(StatusItemController.image(appDecides: decides), dark: scheme == .dark),
+                     folder.appendingPathComponent("menubar-\(name)-\(tag).png"), scale: 3)
+            }
+        }
+    }
+
     /// The large graph as it is on this Mac now: the kept readings, each time span, by day and by night.
     @MainActor
     static func writeRealGraphs(to folder: URL) {
@@ -417,9 +465,9 @@ enum Snapshots {
     }
 
     @MainActor
-    private static func save<V: View>(_ view: V, _ url: URL) {
+    private static func save<V: View>(_ view: V, _ url: URL, scale: CGFloat = 2) {
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 2
+        renderer.scale = scale
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiff), let png = bitmap.representation(using: .png, properties: [:]) else { return }
         try? png.write(to: url)

@@ -1,4 +1,4 @@
-# AMS Fan Menu 0.7.6 (build 16, 3 Dec 2026) - Specification
+# AMS Fan Menu 0.7.12 (build 22, 15 Dec 2026) - Specification
 
 ## Purpose
 
@@ -236,7 +236,7 @@ Stored on the Mac (UserDefaults): the My speed percentage, Start, Full, the wish
 - Settings: Open at login, "Your speeds" (Quiet and Cool, and from 0.3 the switch "Quiet lets the fans stop"), and from 0.5 the section "By itself": Heat notice with its row "From" (80°, 85°, 90°, 95°), Battery heat notice, Quiet during calls, Quiet hours with "From" and "To" times, On battery: the Mac decides, Choice back after sleep, and from 0.6 "A word when a timed choice ends"; from 0.6 also the section "Small graph" (row "Shows": Chip, Battery, Case); the helper state with "Remove the helper...", the version, "Quit AMS Fan Menu", and "Done" (Escape closes the window).
 - What happened: the block "The last 7 days" and the last 20 things the app did (see above).
 - Open at login uses the "keeper": a LaunchAgent, `com.schabbauer.AMSFanMenu.keeper`, that opens the app at login and after an unexpected stop, but not after Quit.
-- How it works: a guide to the whole app, including the section "Signs in this app" (every mark and colour with its meaning).
+- How it works: a picture guide (22 parts, 11 pictures with numbered circles, a click shows a picture bigger) and the section "Signs in this app" (every mark and colour with its meaning).
 - What's new: every version, newest first.
 
 Only one copy of the app runs: the copy that started first stays.
@@ -423,3 +423,335 @@ The fan is drawn once as numbers (three blades around a hub on a 24-point grid) 
 
 ## 0.7.11 (10 Dec 2026)
 - Status line shown only while the app decides (choice.appDecides). Automatic: no line, with or without a reason.
+
+## 0.7.12 (15 Dec 2026): How it works as a picture guide
+- No behaviour change. How it works (Settings tab) is 22 parts, 11 with one picture of the real screen, each with 3 to 9 one-sentence lines; Signs in this app has 20 signs (new: numbered circle, grey word in a graph gap, purple).
+- Pictures: `Tools/guide-pictures.py` runs the app with `--guide-pictures <folder>` (invented values, 3 pixels a point, day and night, never the helper), cuts the parts by point boxes and writes `App/Resources/Guide/guide-<name>-day|night.png` (3.3 MB for 22 files). The menu bar picture is drawn by the script from the two menu bar marks. Run `xcodegen generate` after new pictures, or the build leaves them out.
+- Code: `GuideKit.swift` (`GuideNumber`, `GuidePicture`, `GuideLines`, `GuideViewerView`, `GuideViewer`, `GuideTint`), `GuideSection` / `GuideMark` / `GuideLine` in Guide.swift, `GuideZoom` in the Core package (1.5 times, smaller on a small screen, never under half; lines beside a tall picture). A click on a picture opens it in its own window; Done and Escape close it. Ids: `guidePicture-<name>`, `guidePart-<name>`, `guideViewer`, `guideViewerDone`.
+- Check hook: `--check-guide` prints "guide fine: 22 parts, 11 pictures" or what is wrong (picture missing, circle outside its picture, numbered line without its circle or the other way round, more than 9 lines).
+- Fixed: the panel header and the Settings footer read the version from Info.plist (`CFBundleShortVersionString`), which `project.yml` still set to 0.7.8; both places are now 0.7.12 (build 22).
+- Heading colours per part: blue, coral, green, amber, purple, red (never teal). The old teal for Power and the charging stretch is unchanged.
+
+## Appendix: the paragraphs of How it works up to 0.7.11, word for word
+These are the details the short lines of 0.7.12 no longer carry.
+
+### What this app is for
+
+The Mac has no setting of its own for how fast its fans turn. AMS Fan Menu gives you one. It lives in the menu bar at the top of the screen and has no Dock icon.
+
+It is made for a MacBook Pro 16-inch (2021, M1 Max). That Mac has two fans, Left and Right.
+
+### The menu bar
+
+You see a small hand-drawn fan mark and no figure. The mark is black (white at night) while the Mac decides how fast the fans turn. It is blue while AMS Fan Menu runs the fans, which is true for every choice except Automatic.
+
+Hover over the mark and it says who decides. Under that line it also gives the figures, for example "Left 1,776 · Right 1,868 · Chip 72°". A click opens the panel.
+
+If the Mac ever moves the mark out of sight, to the far left, the app puts it back after 10 seconds.
+
+A right click (or a control-click) on the mark (0.7) shows a short menu: "Automatic", "Cool for 1 min", "Cool for 10 min", then "Graphs…" and "Settings…", and last "Quit AMS Fan Menu" (0.7.1), which ends the app. While the Mac decides, a tick stands beside Automatic. "Cool for 1 min" (0.7.3) gives Cool for 1 minute and "Cool for 10 min" gives Cool for 10 minutes; then the fans go back to the Mac. Neither does change your own pick in the "For" line. A left click still opens the panel.
+
+When you switch the fans on yourself, the mark (and the little fan in the panel’s header) plays a short random show of about two seconds: it spins up, winds up, wobbles, breathes, shakes, flips or twirls, then rests again. It stays away when you go back to Automatic, when a rule switches the fans, and when the Mac’s Reduce motion is on.
+
+### The panel
+
+At the top is the header: the small app tile, the name, the version number and the gear button for Settings.
+
+Below it, a line such as "Left 1,776 · Right 1,868" shows how fast each fan turns now, in turns a minute. It is fresh every second while the panel is open.
+
+The next line, such as "Chip 72° · Graphics 64° · Battery 36°", shows the temperatures in degrees Celsius. Chip is the average of the processor cores.
+
+A second line, such as "Storage 41° · Case 31°", shows the Mac's built-in storage and the case under your hands, left and right of the trackpad.
+
+A block "Power" (teal) says, for example, "Whole Mac 42 W": what the whole Mac uses right now, in watts. Measured on 25 Nov 2026 at light work: about 42 W.
+
+A status line says "The Mac decides" or, for example, "You decide: Cool". Under the four buttons is the slim My speed panel (0.7.4), and under that the line "For", then the slim Follow temperature panel (0.7.5). The whole panel is 473 points tall; in 0.7.4 it was 533 and in 0.7.3 it was 582. At the bottom is a small graph of the last 15 minutes. Under it a caption says what it shows, for example "Chip, last 15 minutes · tap for the large graph". Before 0.6 it said "Last 15 minutes · tap for the large graph". In Settings you can pick another temperature for it.
+
+### The six choices: the first four
+
+Under the status line you find six choices. The one in use is drawn in full colour with white words. The others are pale.
+
+Automatic (green): the Mac decides, as if the app were not there. When the Mac is cool it often stops the fans completely, and the panel then shows 0.
+
+Quiet (blue): both fans are held at their lowest running speed, unless you changed it in Settings. This helps when the Mac is warm and would speed the fans up. The Mac gets warmer and may slow itself down.
+
+When the chip is cool, Quiet lets the fans stop, as Automatic does. The status line then says "You decide: Quiet · fans resting". If the Mac needs the fans again, Quiet takes them back at your Quiet speed. You can turn this off in Settings.
+
+Cool (blue): half speed, unless you changed it in Settings.
+
+Full (blue): the top speed.
+
+### The six choices: My speed and Follow temperature
+
+My speed (blue) is one slim panel (0.7.4) directly under the four buttons, above the "For" line. On one line it has the words "My speed 86 %" on the left and the slider to the right of them. 0 % is the lowest speed, 100 % is the top. Both fans move together, each within its own range. While My speed is on, the panel is full blue with white words and a white slider. While it is not on, it is pale blue with blue words and a blue slider. A tap on the words switches to My speed. Dragging the slider switches to My speed too. Before 0.7.4 it was a tall button with the words "the speed you set" and the slider on a line of its own under it.
+
+Follow temperature (coral) is one slim panel (0.7.5), 28 points tall, in the same look as the My speed panel above it. On the left it says, for example, "Follow 65° to 95°": your Start and Full temperatures (first 65° and 95°). To the right of the words is one line with two knobs. The left knob is Start: at or below it the fans run at their lowest. The right knob is Full: at or above it the fans run at their top. The stretch between the knobs is drawn stronger: there the speed rises evenly.
+
+You drag a knob and the knob nearer to the pointer moves. The one line covers 40° to 100°. Rest the pointer on the line and it says: "Left knob: Start, at or below it the fans run at their lowest. Right knob: Full, at or above it the fans run at their top. In between, the speed rises evenly." While Follow temperature is on, the panel is full coral with white words and a white line and knobs. While it is not on, it is pale coral with coral words, line and knobs. A tap on the words switches to Follow temperature. Dragging a knob does not switch: the knobs only set the two temperatures. Before 0.7.5 it was a tall button ("Follow temperature" and "faster as it gets warmer") with two slider lines under it, "Start 65°" and "Full 95°", 92 points in all.
+
+It follows the Chip temperature, averaged over three readings. It changes the speed only when the change is at least 100 turns, so the fans do not keep hunting.
+
+Start can be 40° to 85° and Full 60° to 100°, in steps of 5°. They stay at least 10° apart: moving one pushes the other.
+
+### Your own Quiet and Cool
+
+Quiet and Cool no longer have to be the speeds the app first picked. In Settings, under "Your speeds", you set them yourself.
+
+Quiet can be 0 % to 40 %. At first it is 0 %, which means the lowest speed.
+
+Cool can be 30 % to 90 %. At first it is 50 %, which means half speed. Both go in steps of 5.
+
+The words under the two buttons follow your pick: "lowest speed", "half speed", or for example "40 % speed".
+
+The switch "Quiet lets the fans stop" is in the same place. At first it is on. While it is on, Quiet lets the fans rest when the chip is cool: after 30 seconds at 60° or less the app gives the fans to the Mac, which then stops them when it finds it cool enough. When the Mac runs a fan more than 150 turns faster than your Quiet speed for 4 seconds, the app takes the fans again and holds them at your Quiet speed. After that it holds them for at least 5 minutes before they may rest again, so they do not switch back and forth. This works the same with your own Quiet speed. With the switch off, Quiet always holds your Quiet speed and never stops the fans. If you switch it off during a rest, your Quiet speed comes back at once.
+
+### Each fan's own range
+
+The app asks the Mac for each fan's own lowest and top speed. On this Mac the lowest is 1,499 for both fans. The top is 5,348 for the left fan and 5,776 for the right fan, in turns a minute.
+
+"Lowest" and "top" in every choice mean those figures, fan by fan. A speed is never below a fan's lowest or above its top.
+
+Only the Mac itself can stop a fan completely. The app never asks for less than a fan's lowest running speed. When Quiet lets the fans rest, the app gives them to the Mac and the Mac stops them.
+
+### A choice for a limited time
+
+Under the My speed panel is a line "For" with seven picks (0.7.9): 1m, 3m, 5m, 10m, 30m, 1h and No end (m = minutes, h = hour; No end = stays until you pick another). A 1 min choice (0.7.2) is shorter than 2 minutes, so it adds no "worth it" line and its ending word is only the short one. It works with every choice except Automatic. The pick in use is in full colour; the others have a dashed frame (0.7.10).
+
+When the time is up, the Mac gets the fans back by itself and the choice goes to Automatic. The status line counts down, for example "You decide: Cool · 8 min left".
+
+Tapping a choice, or a time, starts the time afresh. The app remembers your pick. At first it is "No end".
+
+Another app can ask for a time of its own. The Cool and Full keys of AMS Deck Mate ask for 10 minutes. While such a time runs, the line shows it in full colour (10m) and the status line counts down. When it is up, the choice goes to Automatic and the line shows your own pick again. Your pick is never changed by this. A tap on a time in the line takes over at once.
+
+A word when it ends (0.6): in Settings, the switch "A word when a timed choice ends" gives a notification when such a time is up. At first it is off. It counts for the times of the "For" line and for a time another app asked for. For example: "Cool is over: chip 78° down to 61°. The Mac has the fans again." A choice shorter than 2 minutes says only "Cool is over. The Mac has the fans again."
+
+### The graphs
+
+At the bottom of the panel a small graph shows the last 15 minutes. A coral line is the chip temperature. The coral line is the chip temperature at first. In Settings, the section "Small graph" can show the battery or the case instead (see Settings). A blue line is always the fan speed, the average of both fans. A dashed line marks every moment the choice changed. While Quiet lets the fans rest, the blue line goes down to 0. That is true, not a fault.
+
+Tap the small graph and the large graph opens in its own window. You can look at 15 minutes, 1 hour or 6 hours. It has six graphs, from top to bottom: Chip temperature, Graphics temperature, Battery temperature, Storage temperature, Case temperature and Fan speed. At first the last two temperatures (Storage and Case) are hidden, so you see four. Each temperature heading shows the figure right beside its name, then a small grey mark with the usual range, for example "Chip temperature 56°" and "usual here 41° to 78°". "Done" or Escape closes the window. The window is 560 x 768 points (before: 560 x 734).
+
+A row under the time pick says "Show" and has six small buttons: "Chip", "Graphics", "Battery", "Storage", "Case" and "Fan speed". A graph that is shown has its button in full colour (coral for temperatures, blue for Fan speed). A hidden one is pale. A tap shows or hides the graph. The last graph shown cannot be hidden. The window keeps its size: the graphs shown share the room, so fewer graphs are taller graphs. The app remembers your pick.
+
+The Fan speed graph shows the speed of each fan, Left and Right. At each dashed line it names the change, for example "Cool". A pale blue stretch covers every time in which a choice other than Automatic was on. The dashed lines and the names stay. A pale teal stretch in the Battery graph covers every time in which the battery was charging, so you see why it warms. Beside the heading a small teal mark and the grey word "charging" say what the teal means. While the battery charges at this moment, the word is "charging now". Before 0.6 the Battery graph showed only the temperature, the grey usual band and the two level lines. The app notes whether the battery charges with every reading, so the stretch starts with the update to 0.6. Readings kept before 0.6 do not have it.
+
+Where the Mac slept or the app was not running, the line has a gap. In every graph the gap now carries a grey word, "asleep" or "not running", when it is wide enough for the word. In the 6 hours view a short sleep is too narrow, and the gap stays empty. "Not running" means the app was quit, updated, or the Mac was restarted. The app knows the reason only from 0.6 on. Older gaps, and a sleep the Mac did not announce, stay empty.
+
+The scale of the Chip graph reaches up to at least 120°, the Graphics graph up to at least 110°, and the Battery graph up to at least 50°, so the level lines are always in view.
+
+The app notes one reading of the temperatures (chip, graphics, battery, storage and case), the power and the fan speed every 5 seconds, also while the panel is closed. It keeps six hours, and they survive quitting the app. They are saved on this Mac only. Readings kept before 0.4 have only the chip, and readings kept before 0.5 lack storage, case and power, so those graphs start empty and fill from the update on. Storage and Case have the grey "usual" band but no level lines. Each reading also notes whether the battery charges (from 0.6). While the Mac sleeps or the app is not running there are no readings, and the line has a gap there.
+
+Amber dots (0.7): in the large window a small amber dot marks each moment a notice was sent. The heat notice and "Too hot" stand in the Chip graph, the battery heat notice in the Battery graph, and a fan falling short in the Fan speed graph. The dots are kept for 6 hours, like the readings. Notices sent before 0.7 have no dot.
+
+### The level lines
+
+In the large graph, thin flat lines cross a temperature graph. Each has its words at the right end. They are solid, so they cannot be mixed up with the upright dashed lines.
+
+Chip graph:
+Amber, "Heat notice 90°" (or the level you picked in Settings, for example "Heat notice 85°"): from here the heat notice counts its 5 minutes. With the switch "Heat notice" off, this line is not drawn.
+Red, "Too hot 100°": the app's own safety rule. When the hottest core is at 100° for 15 seconds and Full is not on, the app gives the fans back to the Mac.
+Green, "Fans at full in Automatic · seen at N°": this one the app learns on this Mac. It notes the chip temperature at the moment the Mac itself takes the fans to full (90 % of the top speed or more). That is in Automatic, or while Quiet lets the fans rest. Each new time replaces the old figure. Until it has happened there is no green line, and grey words beside the heading say "fans at full in Automatic: not seen yet".
+
+Two more lines in the Chip graph are only rough. They are dotted and grey, and their words are grey and at the LEFT end, so they cannot be mixed up with the solid coloured lines:
+Grey dotted, "Reports: fans speed up at about 95°"
+Grey dotted, "Reports: chip slows itself at about 100° to 110°" (the line is drawn at 105°, the middle)
+These come from what other owners of this kind of Mac have written on the web. They are not from Apple and not measured on this Mac. They may be wrong for this Mac. For comparison, measured on this Mac on 25 Nov 2026: in Automatic the fans were still at about 1,590 turns a minute with the chip at 90° to 93°. When the app has learned the green line on this Mac, trust the green line over the reports.
+
+Battery graph:
+Amber, "Apple's limit for the room 35°": Apple says to use a Mac laptop where it is 10° to 35°. That is the room, not the battery itself, but it is the only figure Apple gives.
+Red, "Charging may stop about 44°": an independent tester measured this once, on another Apple laptop. It is not an Apple figure, so it says "about".
+
+Graphics, Storage and Case graphs: no level lines and no rough lines. Apple gives no figures and the app has no rule for them.
+
+All five temperature graphs have a soft grey band: the usual range on this Mac. The small grey mark beside the heading, with words such as "usual here 41° to 78°", says what it is. It is the range that holds the middle 80 % of all readings kept, up to six hours. It appears after 30 minutes of readings.
+
+The honest limits: Apple publishes no figure for the temperature at which the chip slows itself, at which the Mac takes the fans to full, or at which the Mac turns itself off. The rough lines are only what owners report. There is still no line for "the Mac turns itself off": not even a report gives a figure. The window says what the lines mean in one line at the bottom: "Dotted grey = owners' reports, not Apple · no figure for when the Mac turns itself off".
+
+### Pointing at a graph
+
+Move the pointer over any graph in the large window. A thin upright solid line marks that moment in all graphs shown, with a small dot on each line.
+
+While you point, each heading shows the figure at that moment instead of the figure now, followed by grey words such as "at 14:20" (with seconds in the 15 minutes view, "at 14:20:35"). The Fan speed heading then says, for example, "Left 1,580 · Right 1,640 at 14:20".
+
+Where there is a gap (the Mac slept or the app was not running) the figure is "–". From 0.6, when the app knows why, the headings say it instead, for example "asleep at 14:20" or "not running at 14:20". Where it does not know, the figure is still "–".
+
+Move the pointer away and everything is as before.
+
+Point at an amber dot (0.7) and the heading of that graph shows the words of the notice, for example "Heat notice: chip 90° or more for 5 min · Xcode", instead of the time.
+
+### First use and the helper
+
+Setting the fans needs the Mac's deepest rights. The first time you tap a choice other than Automatic, an amber note says "Setting the fans needs your OK once", with a button "Allow fan control…".
+
+The Mac then asks for your Mac password. That is the Mac's own dialog. The app never sees the password.
+
+This puts a small helper on the Mac. The helper takes orders only from AMS Fan Menu, and only fan speeds inside each fan's own range.
+
+After an app update the note may ask once more ("Update the helper…"). In Settings, "Remove the helper…" takes it away again. The updates to 0.2, 0.3, 0.3.1 and 0.4 need no password, because the helper did not change.
+
+### While a choice is on
+
+The Mac would otherwise take the fans back, so while a choice is on the app repeats it to the Mac every 3 seconds.
+
+If you switch to Automatic, the app hands the fans straight back and the Mac decides again.
+
+### The heat notice
+
+While the Mac decides, the app also keeps an eye on the chip. When it has been at your level or more for 5 minutes, a notification says so. It has a button "Switch to Cool".
+
+You get this notice at most once every 30 minutes.
+
+In Settings, the switch "Heat notice" turns it off. At first it is on. Under it a row "From" has four picks: 80°, 85°, 90° and 95°. At first it is 90°, as before. The notice counts its 5 minutes from that level. The amber line in the Chip graph moves with it ("Heat notice 85°"). With the switch off there is no amber line in the Chip graph. Before 0.5 the line was always there.
+
+The notice names the app working hardest at that moment (0.7), for example: "The chip has been at 90° or more for 5 minutes. Working hardest: Xcode." An app's helpers count with the app, so Chrome's many helpers count as one, Chrome. Two things are never named: the Mac's own cooling work (it is called kernel_task) and Fan Menu itself. If no app uses at least 20 % of one processor core, nothing is named and the notice reads as before. The "Too hot" notice and its line in What happened name the app too.
+
+### Fan check-up
+
+A button in Settings (0.7), in the section "Fan check-up" (blue heading): "Check the fans". Each fan is asked for its top speed for 10 seconds. A fan that reaches 90 % of its top is fine.
+
+The result stands under the button, for example "18:52: Both fans fine · Left 5,310 of 5,348 · Right 5,750 of 5,776". The same line is in What happened. If a fan falls short, the line says which one, for example "Left fan fell short".
+
+Afterwards the fans do what they did before. In Automatic the app gives them back to the Mac. If a choice of yours was on, it carries on.
+
+The check stops early, and the fans go back at once, when you tap a new choice, when the Mac goes to sleep, or when you quit the app. The line then says why it stopped. The fans are loud for those 10 seconds. That is the point.
+
+### A fan falling short
+
+While the app runs the fans (not while Quiet lets the fans rest), it watches that they do what was asked (0.7). If a fan stays below 80 % of the speed asked for, for 30 seconds, three things happen: a notification, for example "The Right fan turned at 2,100 though 3,600 was asked, for 30 seconds. Dust or wear can do that; the fan check-up in Settings tells more.", a line in What happened, and an amber dot in the Fan speed graph. At most one such notification in 6 hours.
+
+A new ask gives the fans their time afresh: the 30 seconds count from the moment the speed asked for changed.
+
+### Battery heat notice
+
+While the Mac decides, the app also watches the battery. When it has been above 35° for 10 minutes, a notification says, for example, "The battery has been above 35° for 10 minutes (now 37°)." You get it at most once an hour. While the Mac decides it has the button "Switch to Cool".
+
+In Settings, the switch "Battery heat notice" turns it off. At first it is on. 35° is the amber line in the Battery graph. "What happened" notes "Battery heat notice: the battery was above 35° for 10 minutes".
+
+### Quiet during calls
+
+A switch in Settings. At first it is off. When an app has used the microphone for 15 seconds, such as a video call, the app switches to Quiet. A short dictation does not count. The status line says "You decide: Quiet (during a call)".
+
+When the microphone has been free for 30 seconds, the choice you had before comes back. That includes Automatic.
+
+If you tap a choice yourself during the call, your tap wins and nothing is put back.
+
+The fans may rest then too, if "Quiet lets the fans stop" is on and the chip is cool.
+
+A video call makes the Mac warm. With the fans at their lowest it may reach the too-hot limit. Then the Mac gets the fans back, as always.
+
+### Quiet hours
+
+A switch in Settings, "Quiet hours". At first it is off. It has two times, "From 22:00" and "To 07:00" at first. Between the two times Quiet comes on by itself. Afterwards the choice from before comes back, or the Mac gets the fans again if it had them. The status line says "You decide: Quiet (quiet hours)". The same time twice means no quiet hours.
+
+The fine print:
+It lasts as long as the hours, whatever the "For" line says.
+Your own tap during the hours wins until they are over.
+If the Mac gets too hot (100°), it gets the fans and the hours leave them alone for that night.
+On battery, with "On battery: the Mac decides" on, the Mac keeps the fans.
+During a call's Quiet nothing changes, and the hours take over when the call ends.
+After sleep inside the hours, Quiet comes on again.
+It needs the fan control helper to be in place.
+
+"What happened" notes "Quiet hours began: Quiet" and "Quiet hours ended: Cool again", or "Quiet hours ended: the Mac has the fans again".
+
+### On battery: the Mac decides
+
+A switch in Settings. At first it is on. When you pull the power cable while a choice is on, the fans go back to the Mac. The status line says "The Mac decides (on battery)".
+
+When the cable is back in, your choice comes back.
+
+If you tap a choice yourself while on battery, your tap wins.
+
+### Choice back after sleep
+
+A switch in Settings. At first it is off. Sleep still hands the fans to the Mac, always.
+
+With the switch on, the app puts your choice back about 5 seconds after the Mac wakes.
+
+With the switch off, the app stays on Automatic after waking, and an amber note says so.
+
+### Safety: four rules
+
+1. Too hot. If the hottest processor core is at 100° or more for 15 seconds while Quiet, Cool, My speed or Follow temperature is on, the app gives the fans back to the Mac and switches to Automatic. An amber note says, for example, "Too hot (101°). The Mac has the fans again." and you get a notification. Full is left alone, because it is already the top speed.
+
+2. Quit, sleep and restart hand the fans back to the Mac. Quit and restart always leave the app on Automatic. After sleep the app stays on Automatic too, unless you turned on "Choice back after sleep".
+
+3. If the app ever stops unexpectedly, the helper gives the fans back by itself after 20 seconds. When the app comes back, it asks the helper at once to give the fans back, so the screen and the fans agree.
+
+4. A speed is never below a fan's lowest or above its top.
+
+From 0.7 the "Too hot" notice, and its line in "What happened", also name the app working hardest, in the same way as the heat notice.
+
+### What the app remembers
+
+It remembers your My speed percentage and your Start and Full temperatures. It remembers your own Quiet and Cool speeds and the time you picked in the "For" line. It remembers the switches in Settings: the heat notice and its level (80°, 85°, 90° or 95°), the battery heat notice, quiet hours with their two times, "A word when a timed choice ends", and the others. It also remembers which graphs you show in the large window and which temperature the small graph shows.
+
+It does not remember which choice was in use. After every start the Mac decides.
+
+It keeps the graph readings (the temperatures, the power, whether the battery charges and the fan speed) for six hours, and the times in which the Mac slept or the app was not running (with the reason), the chip temperature where the Mac last took the fans to full in Automatic, and the list "What happened". It keeps the figures of "The last 7 days" (today and the 7 days before). All of this stays on this Mac only.
+
+The app also keeps a diary of what it did: times, choices and speeds, nothing personal. The diary stays on this Mac only.
+
+From 0.7 it also keeps the notices that were sent, for the amber dots, for six hours, and the last result of the fan check-up while the app runs.
+
+### What happened
+
+The fourth tab in Settings, "What happened", starts with the block "The last 7 days" (see below). Under it is the list of the last 20 things the app did. The newest is first, and each has its time, in plain words.
+
+For example: "Cool for 10 minutes", "The time was up: the Mac has the fans again", "Too hot (101°): the Mac has the fans again", "A call began: Quiet", "On battery: the Mac has the fans again", "Battery heat notice: the battery was above 35° for 10 minutes", "Quiet hours began: Quiet" and "Quiet hours ended: Cool again".
+
+Was the choice worth it? When a choice of yours ends after 2 minutes or more, the list gets a line such as "Cool for 10 min: chip 78° down to 61°", "Quiet for 1 h 5 min: chip 60° up to 71°" or "Full for 2 h: chip stayed at 70°". It stands just before the line that says why the choice ended.
+
+The list stays on this Mac only. The notification for a timed choice (see "A choice for a limited time") is not a line in this list.
+
+From 0.7 it also lists the heat notice with the app named, the result of the fan check-up, and a fan falling short.
+
+### The last 7 days
+
+At the top of the "What happened" tab a block "The last 7 days" has four rows, for example:
+Hottest 93° · Tue 14:20
+At 90° or more 12 min
+Fans turning 5 h 10 min
+A choice of yours on 1 h 5 min
+
+Until seven days have figures, a grey line says "Counted since 25 Nov". Counting starts with the update to 0.5, so earlier days are not in it.
+
+The figures are kept on this Mac only, for today and the 7 days before.
+
+### Settings
+
+Open Settings with the gear button in the panel. It has four tabs: "Settings", "What happened", "How it works" and "What's new".
+
+The "Settings" tab has "Open at login". While it is on, the app also comes back by itself if it ever stops unexpectedly. It has "Your speeds" for Quiet and Cool.
+
+Under "Your speeds" it has the switch "Quiet lets the fans stop". The section "Small graph" (coral heading) has the row "Shows" with three picks: "Chip", "Battery" and "Case". At first it is Chip, as before. The section "By itself" has the rules that act by themselves: "Heat notice" with its row "From" (80°, 85°, 90° or 95°), "Battery heat notice", "Quiet during calls", "Quiet hours" with its two times "From" and "To", "On battery: the Mac decides" and "Choice back after sleep" and "A word when a timed choice ends" (off at first). It shows the state of the fan control helper, with "Remove the helper…". It has "Quit AMS Fan Menu" and "Done". Escape also closes the window. The version number is shown too.
+
+From 0.7 the Settings tab has the section "Fan check-up" (blue heading) with the button "Check the fans" (see "Fan check-up"). The heat notice has one more line of words: it names the app working hardest.
+
+### For AMS Deck Mate
+
+AMS Deck Mate can ask for a choice, and it can read which choice is on. From 0.6 there is one more thing. Fan Menu writes its newest figures into a small file every 5 seconds. The file stays on this Mac. So AMS Deck Mate from version 0.21 can show "Chip 56°" live on a key of the AMS Deck. A press on that key opens Fan Menu's large graphs.
+
+There is nothing to set in Fan Menu.
+
+If the figures are older than 30 seconds, for example while the Mac sleeps, the key shows no figure.
+
+From 0.7 there is a second live key: AMS Deck Mate 0.22 can show "Fans 1,650" (the speed of the fans in turns a minute), or "Fans off" when they are stopped. It reads the same file, the figures for the fans. A press on that key opens the large graphs. Fan Menu itself did not change for this, so there is again nothing to set.
+
+### Good to know: the limits
+
+The app can never set a fan below its lowest running speed, 1,499 on this Mac. Only the Mac itself can stop a fan.
+
+Since 0.3, Quiet is never louder than Automatic. When the chip is cool, Quiet gives the fans to the Mac, which stops them (the fans are resting). When the Mac runs them faster, Quiet takes them back and holds them at your Quiet speed, at least 1,499. With "Quiet lets the fans stop" off, Quiet always holds your Quiet speed, and Automatic can be quieter, because the Mac stops the fans when it is cool. Quiet is for a warm Mac whose fans would otherwise speed up.
+
+Quiet makes the Mac warmer, and the Mac may slow itself down to cool off.
+
+The Mac still protects itself. If it gets too hot, it can act on its own, whatever you chose.
+
+While the Mac sleeps or the app is not running, nothing is noted, so the graph has a gap. From 0.6 the gap says "asleep" or "not running" when the app knows and the gap is wide enough.
+
+The app does not know whether a battery was charging before 0.6, so the pale teal stretch starts with the update.
+
+Apple documents none of the sensors behind Storage, Case and Power. The names are the ones fan tools commonly use (storage TH0a and TH0b, case Ts0P and Ts1P, power PSTR). The figures are the Mac's own, but what they mean is by common use. Measured on 25 Nov 2026: storage 31°, case 30°, whole Mac about 42 W at light work.
+
+The app is installed straight on the Mac, not through TestFlight.
