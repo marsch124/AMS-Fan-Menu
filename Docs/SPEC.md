@@ -1,4 +1,4 @@
-# AMS Fan Menu 0.7.12 (build 22, 15 Dec 2026) - Specification
+# AMS Fan Menu 0.7.13 (build 23, 15 Dec 2026) - Specification
 
 ## Purpose
 
@@ -32,7 +32,7 @@ From top to bottom:
    - Battery is the average of TB1T, TB2T.
    - Values outside 5 to 130 are ignored.
    - From 0.5 a second line, "Storage 41° · Case 31°": Storage is the average of the sensors TH0a and TH0b (the built-in storage), Case the average of Ts0P and Ts1P (the case under the hands, left and right of the trackpad). Measured 25 Nov 2026: storage 31°, case 30°.
-   - From 0.5 a block "Power" (teal) with the line "Whole Mac 42 W": the sensor PSTR, what the whole Mac uses now, in watts. Measured 25 Nov 2026 at light work: about 42 W.
+   - From 0.5 a block "Power" (slate since 0.7.13, teal before) with the line "Whole Mac 42 W": the sensor PSTR, what the whole Mac uses now, in watts. Measured 25 Nov 2026 at light work: about 42 W.
    - Good to know: Apple documents none of these sensors (storage, case, power). The names are the ones fan tools commonly use, so the figures are the Mac's own but their meaning is by common use.
 4. Status line: "The Mac decides" or "You decide: Cool" (with the choice in use).
 5. The six choices. From 0.7.4 the order is: the four buttons (Automatic, Quiet, Cool, Full), then the My speed panel, then the "For" line, then Follow temperature, a slim panel since 0.7.5 (see "The My speed panel (0.7.4)" and "The Follow temperature panel (0.7.5)"). Before 0.7.4 the "For" line stood directly under the four buttons, My speed and its slider came after it, then Follow temperature.
@@ -160,9 +160,9 @@ From 0.5 a row "From" under the switch picks the level: 80°, 85°, 90° or 95°
 
 ### Charging in the Battery graph (0.6)
 
-- A pale teal stretch (`History.chargingStretches`: every run of readings with `charging` true) covers every time in which the battery was charging. Before 0.6 the Battery graph showed the temperature, the grey usual band and two level lines.
-- Beside the Battery heading a small teal mark and the grey word "charging" say what the teal means; "charging now" while the latest reading says it charges. A reading without `charging` is not a charging reading, so the stretch starts with 0.6.
-- New sign `SignKind.paleTealStretch`: "Pale teal stretch in the Battery graph: the battery was charging then." The sign Teal now reads "Electric power: what the whole Mac uses (panel), and, pale in the Battery graph, the time the battery was charging."
+- A pale slate stretch (teal before 0.7.13; `History.chargingStretches`: every run of readings with `charging` true) covers every time in which the battery was charging. Before 0.6 the Battery graph showed the temperature, the grey usual band and two level lines.
+- Beside the Battery heading a small slate mark (teal before 0.7.13) and the grey word "charging" say what the slate means; "charging now" while the latest reading says it charges. A reading without `charging` is not a charging reading, so the stretch starts with 0.6.
+- New sign `SignKind.paleSlateStretch` (named paleTealStretch before 0.7.13): "Pale slate stretch in the Battery graph: the battery was charging then." The sign Teal now reads "Electric power: what the whole Mac uses (panel), and, pale in the Battery graph, the time the battery was charging."
 
 ### Gaps say why (0.6)
 
@@ -430,7 +430,14 @@ The fan is drawn once as numbers (three blades around a hub on a 24-point grid) 
 - Code: `GuideKit.swift` (`GuideNumber`, `GuidePicture`, `GuideLines`, `GuideViewerView`, `GuideViewer`, `GuideTint`), `GuideSection` / `GuideMark` / `GuideLine` in Guide.swift, `GuideZoom` in the Core package (1.5 times, smaller on a small screen, never under half; lines beside a tall picture). A click on a picture opens it in its own window; Done and Escape close it. Ids: `guidePicture-<name>`, `guidePart-<name>`, `guideViewer`, `guideViewerDone`.
 - Check hook: `--check-guide` prints "guide fine: 22 parts, 11 pictures" or what is wrong (picture missing, circle outside its picture, numbered line without its circle or the other way round, more than 9 lines).
 - Fixed: the panel header and the Settings footer read the version from Info.plist (`CFBundleShortVersionString`), which `project.yml` still set to 0.7.8; both places are now 0.7.12 (build 22).
-- Heading colours per part: blue, coral, green, amber, purple, red (never teal). The old teal for Power and the charging stretch is unchanged.
+- Heading colours per part: blue, coral, green, amber, purple, red (never teal). The old teal for Power and the charging stretch was unchanged in 0.7.12 (slate from 0.7.13).
+
+## 0.7.13 (15 Dec 2026): slate instead of teal
+- His yes 15 Dec 2026: Power and the charging stretch no longer teal (his rule: no teal anywhere).
+- `Palette.power`: day RGB 0.31/0.37/0.49 (was teal 0.03/0.44/0.47), night 0.68/0.73/0.84 (was 0.36/0.80/0.80). One source; used by the Power heading in the panel, the pale charging stretch and the small mark beside "charging" in the Battery graph heading, and the two signs.
+- Charging stretch = `Palette.chargingFill` (slate at 28 % by day, 38 % by night; was `pale`, 13 %/20 %), so it no longer reads as the grey usual band; the mark beside "charging" in the heading is slate at 75 % (was 35 %), clearly unlike the grey "usual here" mark.
+- Signs: `SignKind.slate` "Slate (blue-grey)" = electric power (panel) and, pale in the Battery graph, the time the battery was charging; `SignKind.paleSlateStretch` "Pale slate stretch in the Battery graph". Still 20 signs; slate means only electric power.
+- Guide pictures taken again (the panel shows the Power heading). No behaviour change.
 
 ## Appendix: the paragraphs of How it works up to 0.7.11, word for word
 These are the details the short lines of 0.7.12 no longer carry.

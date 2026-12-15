@@ -64,7 +64,7 @@ private struct PlotDrawing: View {
     var usual: ClosedRange<Double>?
     /// Pale stretches behind everything: the time a choice other than Automatic was on.
     var stretches: [Stretch] = []
-    /// 0.6: pale teal stretches behind the line: the time the battery was charging (Battery graph only).
+    /// 0.6: pale slate stretches (teal before 0.7.13) behind the line: the time the battery was charging (Battery graph only).
     var charging: [Stretch] = []
     /// 0.6: the stretches without readings whose reason is known; each gets its word in the middle of the gap.
     var pauses: [Pause] = []
@@ -91,7 +91,7 @@ private struct PlotDrawing: View {
                 ForEach(charging.indices, id: \.self) { i in
                     let left = inset + CGFloat(Plot.x(time: charging[i].from, now: now, span: span)) * (size.width - 2 * inset)
                     let right = inset + CGFloat(Plot.x(time: charging[i].to, now: now, span: span)) * (size.width - 2 * inset)
-                    Rectangle().fill(Palette.pale(Palette.power(scheme), scheme))
+                    Rectangle().fill(Palette.chargingFill(scheme))
                         .frame(width: max(right - left, 1), height: size.height).offset(x: left)
                 }
                 if let usual, usual.upperBound > scale.lowerBound, usual.lowerBound < scale.upperBound {
@@ -441,7 +441,7 @@ struct LargeGraph: View {
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     if !charging.isEmpty {
-                        RoundedRectangle(cornerRadius: 2).fill(Palette.power(scheme).opacity(0.35)).frame(width: 12, height: 8)
+                        RoundedRectangle(cornerRadius: 2).fill(Palette.power(scheme).opacity(0.75)).frame(width: 12, height: 8)
                             .padding(.leading, 4)
                         Text(chargingNow ? "charging now" : "charging").font(.caption2).foregroundStyle(.secondary)
                             .lineLimit(1).fixedSize()

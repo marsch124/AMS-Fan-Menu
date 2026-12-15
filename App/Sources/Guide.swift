@@ -19,7 +19,7 @@ private func N(_ n: Int, _ text: String) -> GuideLine { GuideLine(n: n, text: te
 private func L(_ text: String) -> GuideLine { GuideLine(n: nil, text: text) }
 struct Release: Identifiable { let id = UUID(); let version: String; let date: String; let items: [String] }
 /// What is drawn next to a sign's meaning.
-enum SignKind { case markBlack, markBlue, buttonFull, buttonPale, green, blue, coral, amber, dashedLine, redLine, dottedLine, greyBand, teal, paleBlueStretch, paleTealStretch, pointerLine, purple, guideNumber, gapWord }
+enum SignKind { case markBlack, markBlue, buttonFull, buttonPale, green, blue, coral, amber, dashedLine, redLine, dottedLine, greyBand, slate, paleBlueStretch, paleSlateStretch, pointerLine, purple, guideNumber, gapWord }
 struct GuideSign: Identifiable { let id = UUID(); let kind: SignKind; let name: String; let meaning: String }
 
 enum Guide {
@@ -223,9 +223,9 @@ enum Guide {
         GuideSign(kind: .dashedLine, name: "Dashed line in a graph", meaning: "The moment the choice changed. It stands upright in every graph; the Fan speed graph names the change."),
         GuideSign(kind: .redLine, name: "Red line in a graph", meaning: "Too hot: from here something protects itself. The app gives the fans back to the Mac, or the battery may stop charging. Red is used nowhere else."),
         GuideSign(kind: .dottedLine, name: "Dotted grey line in a graph", meaning: "A rough figure from other owners' reports. It is not from Apple and not measured on this Mac, so it may be wrong for this Mac. Its grey words are at the left end."),
-        GuideSign(kind: .teal, name: "Teal", meaning: "Electric power: what the whole Mac uses (panel), and, pale in the Battery graph, the time the battery was charging."),
+        GuideSign(kind: .slate, name: "Slate (blue-grey)", meaning: "Electric power: what the whole Mac uses (panel), and, pale in the Battery graph, the time the battery was charging."),
         GuideSign(kind: .paleBlueStretch, name: "Pale blue stretch in the Fan speed graph", meaning: "A choice of yours was on during that time."),
-        GuideSign(kind: .paleTealStretch, name: "Pale teal stretch in the Battery graph", meaning: "The battery was charging then."),
+        GuideSign(kind: .paleSlateStretch, name: "Pale slate stretch in the Battery graph", meaning: "The battery was charging then."),
         GuideSign(kind: .pointerLine, name: "Thin upright solid line that follows the pointer", meaning: "The moment you point at. Every graph shown marks it, and each heading gives the figure for that moment."),
         GuideSign(kind: .greyBand, name: "Grey band in a graph", meaning: "The usual range on this Mac: it holds the middle 80 % of the readings kept. The same grey mark stands beside the heading, with the figures."),
         GuideSign(kind: .gapWord, name: "Grey word in a gap of a graph", meaning: "\"asleep\" or \"not running\": there are no readings there because the Mac slept or the app was not running."),
@@ -234,6 +234,13 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7.13", date: "15 Dec 2026", items: [
+            "Changed: the colour of electric power. Before: teal (a green-blue). Now: slate, a calm blue-grey, by day a darker slate, by night a lighter one.",
+            "Changed: the Power heading in the panel (\"Whole Mac 42 W\") was teal, now slate.",
+            "Changed: the stretch in the Battery graph while the battery was charging was pale teal, now slate, a little stronger than before so it can no longer be taken for the grey \"usual here\" band; the small mark beside the word \"charging\" in its heading is slate too, clearly darker than the grey \"usual here\" mark.",
+            "Changed: Signs in this app: \"Teal\" is now \"Slate (blue-grey)\" and \"Pale teal stretch\" is now \"Pale slate stretch\"; still 20 signs, each colour with one meaning. The panel and large graph pictures in How it works are taken again.",
+            "Not changed: nothing about how the fans are set, no switch, no rule, no helper.",
+        ]),
         Release(version: "0.7.12", date: "15 Dec 2026", items: [
             "Changed: How it works is now a picture guide. Before: 28 parts, all paragraphs of text and no picture. Now: 22 parts, 11 of them with one picture of the real screen (the menu bar mark, the panel, the four choices, My speed and Follow, the For line, the large graph, pointing at a graph, the helper note, the Too hot note, What happened and the Fan check-up), each with 3 to 9 short lines of one sentence.",
             "New: the pictures are shown with invented values, by day and by night, and follow your Mac's look. They never come from your real fans and never touch the fan control.",
